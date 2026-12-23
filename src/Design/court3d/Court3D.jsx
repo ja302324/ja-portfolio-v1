@@ -24,8 +24,8 @@ const SPOTS = {
     rest: [-3.2, 3.4],
 }
 
-export function woodCanvas(sig) {
-    const w = 2048, h = Math.round(2048 * W / L)
+export function woodCanvas(sig, opts = {}) {
+    const w = opts.width || 2048, h = Math.round(w * W / L)
     const c = document.createElement("canvas")
     c.width = w; c.height = h
     const g = c.getContext("2d")
@@ -40,6 +40,25 @@ export function woodCanvas(sig) {
             const tone = 200 + ((row * 31 + Math.abs(x)) % 30)
             g.fillStyle = `rgb(${tone}, ${Math.round(tone * 0.78)}, ${Math.round(tone * 0.52)})`
             g.fillRect(x, y, len - 2, plank - 1)
+            if (opts.grain) {
+                // fine grain running along each plank
+                g.lineWidth = 1
+                for (let k = 0; k < 6; k++) {
+                    const d = 20 + ((row * 7 + k * 13 + Math.abs(x)) % 40)
+                    g.strokeStyle = `rgba(${110 + d}, ${70 + d}, ${35 + d / 2}, ${0.1 + (k % 3) * 0.05})`
+                    const yy = y + 1 + ((k * 5 + row) % Math.max(2, plank - 3))
+                    const amp = 0.6 + (k % 2)
+                    const ph = (row * 1.7 + k) % 6.28
+                    g.beginPath()
+                    g.moveTo(x, yy)
+                    for (let t = 0; t <= len - 4; t += 16) g.lineTo(x + t, yy + Math.sin(t / 37 + ph) * amp)
+                    g.stroke()
+                }
+                if ((row + Math.abs(x)) % 9 === 0) {
+                    g.fillStyle = "rgba(120, 72, 30, 0.18)"
+                    g.beginPath(); g.ellipse(x + len * 0.4, y + plank / 2, 9, plank * 0.28, 0, 0, Math.PI * 2); g.fill()
+                }
+            }
             x += len
         }
     }
