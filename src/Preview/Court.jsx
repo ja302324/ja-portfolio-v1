@@ -75,6 +75,41 @@ function shadowTexture() {
     return new THREE.CanvasTexture(c)
 }
 
+// Fallback when the device has no WebGL: the same court, drawn flat.
+function drawFlat(wrap, labels) {
+    const canvas = document.createElement("canvas")
+    wrap.prepend(canvas)
+    const paint = () => {
+        const { clientWidth: w, clientHeight: h } = wrap
+        const dpr = Math.min(window.devicePixelRatio, 2)
+        canvas.width = w * dpr
+        canvas.height = h * dpr
+        const ctx = canvas.getContext("2d")
+        ctx.fillStyle = "#0b0a09"
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        const scale = Math.min((w * 0.92) / COURT_W, (h * 0.62) / COURT_H)
+        const cw = COURT_W * scale, ch = COURT_H * scale
+        const ox = (w - cw) / 2, oy = h * 0.3
+        ctx.save()
+        ctx.scale(dpr, dpr)
+        ctx.translate(ox, oy)
+        drawCourt(ctx, cw, ch)
+        ctx.restore()
+        spots.forEach((spot, i) => {
+            const el = labels[i]
+            if (!el) return
+            const x = ox + (spot.pos[0] / COURT_W + 0.5) * cw
+            const y = oy + (spot.pos[2] / COURT_H + 0.5) * ch
+            el.style.transform = `translate(-50%, 0) translate(${x}px, ${y}px)`
+        })
+    }
+    paint()
+    document.fonts?.load("120px BuiltTitlingRg").then(paint).catch(() => {})
+    const ro = new ResizeObserver(paint)
+    ro.observe(wrap)
+    return () => { ro.disconnect(); canvas.remove() }
+}
+
 export default function Court() {
     const wrapRef = useRef(null)
     const labelRefs = useRef([])
@@ -82,7 +117,12 @@ export default function Court() {
     useEffect(() => {
         const wrap = wrapRef.current
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
+        let renderer
+        try {
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
+        } catch {
+            return drawFlat(wrap, labelRefs.current)
+        }
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
         renderer.outputColorSpace = THREE.SRGBColorSpace
         renderer.setClearColor(0x0b0a09)

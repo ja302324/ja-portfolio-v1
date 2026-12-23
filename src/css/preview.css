@@ -579,7 +579,7 @@
 
 .dr-chip--code {
     left: clamp(16px, 4vw, 40px);
-    bottom: clamp(16px, 5vh, 48px);
+    bottom: clamp(96px, 14vh, 130px);
     display: grid;
     gap: 6px;
     padding: 16px 18px;
@@ -606,3 +606,6 @@
     .dr-chip--code { padding: 12px 14px; }
     .dr-title { font-size: clamp(32px, 9vw, 48px); }
 }
+
+.rl-hero-copy .rl-title { max-width: none; font-size: clamp(36px, 5vw, 76px); line-height: 0.95; }
+.rl-frame { object-position: 50% 22%; }
