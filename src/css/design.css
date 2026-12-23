@@ -284,3 +284,6 @@
 @media (prefers-reduced-motion: reduce) {
     .hm-col { animation: none; }
 }
+
+.hm .ds-top { background: linear-gradient(180deg, rgba(13, 12, 11, 0.85), rgba(13, 12, 11, 0)); padding-bottom: 40px; }
+.hm .ds-top nav a { color: var(--paper); }
