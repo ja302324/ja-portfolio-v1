@@ -4,115 +4,204 @@ import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js"
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js"
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js"
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
-import { woodCanvas, ballCanvas, loadImage, hasWebGL } from "./Court3D"
+import { ballCanvas, loadImage, hasWebGL } from "./Court3D"
 import P from "./arenaParts.json"
 import FloatMenu from "../FloatMenu"
 import "../../css/design.css"
 import "./court3d.css"
 
-// An arena you can turn around, built at real scale from arenaParts.json.
-// Each lower bowl block is a menu item. Everything is drawn in code, apart from
-// Jesse's signature, the HOPE logo and his own photo.
+// The arena entrance, built from the five pieces Jesse approved in 3D Builds:
+// the FIBA hoop (loaded as a model), the court, the stands, the jumbotron and the roof.
+// Every size comes from arenaParts.json. Each block of the stands is a menu item.
 
-const C = P.court
-const L = C.length, W = C.width, HL = L / 2, HW = W / 2
-const LB = P.lowerBowl, UB = P.upperBowl
-const FRONT_SIDE = HW + LB.frontOffsetSide
-const FRONT_END = HL + LB.frontOffsetEnd
-const COURT_OPTS = { courtLength: L, courtWidth: W, grain: true }
-
-// where each side of the bowl starts and which way it climbs
-const SIDES = {
-    far: { at: (a) => [a, -FRONT_SIDE], n: [0, -1], ball: (a, out) => [a, -(HW + out)] },
-    near: { at: (a) => [a, FRONT_SIDE], n: [0, 1], ball: (a, out) => [a, HW + out] },
-    left: { at: (a) => [-FRONT_END, a], n: [-1, 0], ball: (a, out) => [-(HL + out), a] },
-    right: { at: (a) => [FRONT_END, a], n: [1, 0], ball: (a, out) => [HL + out, a] },
-}
-const SECTIONS = LB.sections.map(s => ({
-    ...s,
-    c: SIDES[s.side].at(s.centre),
-    n: SIDES[s.side].n,
-    ballAt: SIDES[s.side].ball(s.ball[0], s.ball[1]),
-}))
-const REST = [-3.4, 2.6]
+const F = P.floor, S = P.stands, J = P.jumbotron, R = P.roof
+const D = S.tread
+const rowTop = (r) => S.firstRow + r * S.rise
 const ON = "#ff5a1f"
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
-function noiseCanvas(size, base, spread, specks = 0) {
+// each menu block: where its seats are, where its name sits and where the ball waits
+const SECTIONS = S.sections.map(s => {
+    const mid = Math.floor(S.rows / 2)
+    const y = rowTop(mid) + 1.6
+    const anchor = s.side === "far" ? [s.half * 8.75, y, -(S.frontSide + mid * D)]
+        : s.side === "near" ? [s.half * 8.75, y, S.frontSide + mid * D]
+            : s.side === "left" ? [-(S.frontEnd + mid * D), y, 0]
+                : [S.frontEnd + mid * D, y, 0]
+    return { ...s, anchor }
+})
+const sectionFor = (side, x) => SECTIONS.find(s => s.side === side && (s.half === 0 || s.half === (x < 0 ? -1 : 1)))
+
+function tint(img, colour) {
     const c = document.createElement("canvas")
-    c.width = c.height = size
+    c.width = img.width; c.height = img.height
     const g = c.getContext("2d")
-    const img = g.createImageData(size, size)
-    for (let i = 0; i < size * size; i++) {
-        const v = base + (Math.random() - 0.5) * spread
-        img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v
-        img.data[i * 4 + 3] = 255
-    }
-    g.putImageData(img, 0, 0)
-    for (let i = 0; i < specks; i++) {
-        g.fillStyle = `rgba(${Math.random() < 0.5 ? "0,0,0" : "255,255,255"},${0.05 + Math.random() * 0.08})`
-        g.beginPath(); g.arc(Math.random() * size, Math.random() * size, 1 + Math.random() * 5, 0, Math.PI * 2); g.fill()
-    }
+    g.drawImage(img, 0, 0)
+    g.globalCompositeOperation = "source-in"
+    g.fillStyle = colour
+    g.fillRect(0, 0, c.width, c.height)
     return c
 }
 
-function boardCanvas(kind, logo, sig) {
+// the whole floor: maple boards end to end in rows, each row stepped a third of a board,
+// the painted court in dark lines with green keys, and the three marks on the floor
+export function floorCanvas({ sig, logo, nbbf } = {}, width = 4096) {
+    const s = width / F.length
+    const w = width, h = Math.round(F.width * s)
     const c = document.createElement("canvas")
-    c.width = 1024; c.height = Math.round(1024 * P.courtsideBoards.height / P.courtsideBoards.width)
-    const H = c.height
+    c.width = w; c.height = h
     const g = c.getContext("2d")
-    const orange = kind % 2 === 1
-    g.fillStyle = orange ? "#ff5a1f" : "#0d0c0b"
-    g.fillRect(0, 0, 1024, H)
-    if (kind === 0 && logo) {
-        const h = H * 0.68, w = h * logo.width / logo.height
-        g.drawImage(logo, 512 - w / 2, (H - h) / 2, w, h)
-    } else if (kind === 1 && sig) {
-        const h = H * 0.85, w = h * sig.width / sig.height
-        g.filter = "invert(1)"
-        g.drawImage(sig, 512 - w / 2, (H - h) / 2, w, h)
-        g.filter = "none"
-    } else {
-        g.fillStyle = orange ? "#0d0c0b" : "#ffffff"
-        g.font = `bold ${Math.round(H * 0.42)}px sans-serif`
-        g.textAlign = "center"; g.textBaseline = "middle"
-        g.fillText(kind === 2 ? "JESSE ADAMU" : "@HOPEPROJECTHQ", 512, H / 2 + 4)
-    }
-    return c
-}
+    const px = (x) => (x + F.length / 2) * s
+    const pz = (z) => (z + F.width / 2) * s
+    let seed = 11
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 
-// the ribbon board on the front of the upper bowl
-function ribbonCanvas(logo) {
-    const c = document.createElement("canvas")
-    c.width = 2048; c.height = 96
-    const g = c.getContext("2d")
-    g.fillStyle = "#0b0b0c"; g.fillRect(0, 0, 2048, 96)
-    for (let i = 0; i < 4; i++) {
-        const x0 = i * 512
-        if (i % 2 === 0) {
-            g.fillStyle = "#ff5a1f"; g.fillRect(x0, 0, 512, 96)
-            g.fillStyle = "#0d0c0b"; g.font = "bold 54px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"
-            g.fillText("THE HOPE PROJECT", x0 + 256, 50)
-        } else if (logo) {
-            const h = 70, w = h * logo.width / logo.height
-            g.drawImage(logo, x0 + 256 - w / 2, 13, w, h)
+    g.fillStyle = F.seam
+    g.fillRect(0, 0, w, h)
+    const bl = F.board.length * s, bw = F.board.width * s, gap = Math.max(1, F.board.seam * s)
+    for (let row = 0, y = 0; y < h; row++, y += bw + gap) {
+        for (let x = -((row % 3) * (bl + gap)) / 3; x < w; x += bl + gap) {
+            g.fillStyle = F.tones[Math.floor(rnd() * F.tones.length)]
+            g.fillRect(x, y, bl, bw)
         }
     }
+    // fine grain along the boards
+    g.globalAlpha = 0.05
+    for (let i = 0; i < 3000; i++) {
+        g.fillStyle = i % 2 ? "#8a6232" : "#fff6e2"
+        g.fillRect(rnd() * w, rnd() * h, (0.3 + rnd()) * s, 1)
+    }
+    g.globalAlpha = 1
+
+    // green keys, inside the lines
+    g.fillStyle = F.paint
+    for (const k of [-1, 1]) g.fillRect(px(k * 11.125 - 2.875), pz(-2.4), 5.75 * s, 4.8 * s)
+
+    // lines, measured to their centres
+    g.strokeStyle = g.fillStyle = F.lines
+    g.lineWidth = F.lineWidth * s
+    const line = (x0, z0, x1, z1) => { g.beginPath(); g.moveTo(px(x0), pz(z0)); g.lineTo(px(x1), pz(z1)); g.stroke() }
+    const arc = (x, z, r, a0, a1) => { g.beginPath(); g.arc(px(x), pz(z), r * s, a0, a1); g.stroke() }
+    const box = (x, z, lx, lz) => g.fillRect(px(x - lx / 2), pz(z - lz / 2), lx * s, lz * s)
+    g.strokeRect(px(-14.025), pz(-7.525), 28.05 * s, 15.05 * s)
+    line(0, -7.65, 0, 7.65)
+    arc(0, 0, 1.775, 0, Math.PI * 2)
+    const th = Math.asin(6.575 / 6.725)
+    for (const k of [-1, 1]) {
+        // the court side of a circle is on the left for the right basket (k = 1)
+        const toCourt = k === 1 ? [Math.PI / 2, Math.PI * 1.5] : [-Math.PI / 2, Math.PI / 2]
+        const toLine = k === 1 ? [-Math.PI / 2, Math.PI / 2] : [Math.PI / 2, Math.PI * 1.5]
+        line(k * 8.225, -2.425, k * 14, -2.425)
+        line(k * 8.225, 2.425, k * 14, 2.425)
+        line(k * 8.225, -2.425, k * 8.225, 2.425)
+        for (const z of [-2.5, 2.5]) {
+            for (const x of [10.975, 10.075, 9.175]) box(k * x, z, 0.05, 0.1)
+            box(k * 12.05, z, 0.4, 0.1)
+        }
+        // free throw circle: solid toward the court, dashed inside the key
+        arc(k * 8.225, 0, 1.775, ...toCourt)
+        g.setLineDash([0.3 * s, 0.3 * s])
+        arc(k * 8.225, 0, 1.775, ...toLine)
+        g.setLineDash([])
+        // three point line
+        if (k === 1) arc(12.425, 0, 6.725, Math.PI - th, Math.PI + th)
+        else arc(-12.425, 0, 6.725, -th, th)
+        line(k * 11.015, -6.575, k * 14, -6.575)
+        line(k * 11.015, 6.575, k * 14, 6.575)
+        // no charge semicircle
+        arc(k * 12.425, 0, 1.275, ...toCourt)
+        line(k * 12.425, -1.275, k * 12.8, -1.275)
+        line(k * 12.425, 1.275, k * 12.8, 1.275)
+    }
+
+    if (logo) {
+        const L = F.hopeLogo, lw = L.width * s, lh = lw * logo.height / logo.width
+        g.drawImage(tint(logo, L.colour), px(L.at[0]) - lw / 2, pz(L.at[1]) - lh / 2, lw, lh)
+    }
+    if (nbbf) {
+        const N = F.nbbf, nw = N.width * s, nh = nw * nbbf.height / nbbf.width
+        g.drawImage(nbbf, px(N.at[0]) - nw / 2, pz(N.at[1]) - nh / 2, nw, nh)
+    }
+    if (sig) {
+        const G = F.signature, sw = G.width * s, sh = sw * sig.height / sig.width
+        const out = tint(sig, G.outline), fill = tint(sig, G.fill)
+        const d = G.outlineWidth * s
+        for (let i = 0; i < 16; i++) {
+            const a = (i * Math.PI) / 8
+            g.drawImage(out, px(0) - sw / 2 + Math.cos(a) * d, pz(0) - sh / 2 + Math.sin(a) * d, sw, sh)
+        }
+        g.drawImage(fill, px(0) - sw / 2, pz(0) - sh / 2, sw, sh)
+    }
     return c
 }
 
-// a stadium seat: pan, tilted back and stem, facing local +z
-function seatGeometry() {
-    const S = P.seat
-    const pan = new THREE.BoxGeometry(S.width, 0.07, S.depth); pan.translate(0, S.panHeight, 0.02)
-    const back = new THREE.BoxGeometry(S.width, S.backHeight, 0.06); back.rotateX(-S.backTilt); back.translate(0, S.panHeight + S.backHeight / 2 + 0.01, -S.depth / 2)
-    const stem = new THREE.BoxGeometry(0.06, S.panHeight - 0.04, 0.06); stem.translate(0, (S.panHeight - 0.04) / 2, -0.05)
-    return mergeGeometries([pan, back, stem])
+function ledCanvas(length, text) {
+    const H = P.ledBoards.height
+    const c = document.createElement("canvas")
+    c.width = 1024; c.height = Math.round(1024 * H / length)
+    const g = c.getContext("2d")
+    const s = c.width / length
+    g.fillStyle = "#101113"; g.fillRect(0, 0, c.width, c.height)
+    g.fillStyle = ON
+    g.fillRect(0, 0, 0.18 * s, c.height)
+    g.fillRect(c.width - 0.18 * s, 0, 0.18 * s, c.height)
+    g.fillStyle = "#f4f2ec"
+    g.font = `bold ${Math.round(text * s)}px "Space Grotesk", sans-serif`
+    g.textAlign = "center"; g.textBaseline = "middle"
+    g.fillText(P.ledBoards.words, c.width / 2, c.height / 2 + 2)
+    return c
+}
+
+// the dark board along the front of a stand, with the names of its blocks
+function fasciaCanvas(length, names) {
+    const FA = S.fascia
+    const c = document.createElement("canvas")
+    c.width = 4096; c.height = Math.round(4096 * FA.height / length)
+    const g = c.getContext("2d")
+    const s = c.width / length
+    g.fillStyle = FA.colour; g.fillRect(0, 0, c.width, c.height)
+    g.fillStyle = "#f4f2ec"
+    g.font = `bold ${Math.round(FA.text * s)}px "Space Grotesk", sans-serif`
+    g.textAlign = "center"; g.textBaseline = "middle"
+    for (const { label, u } of names) g.fillText(label.toUpperCase(), u * c.width, c.height / 2 + 2)
+    return c
+}
+
+// a padded stadium seat on a dark base, facing local +z
+function seatGeometry(rounded) {
+    const grey = new THREE.Color(S.seat.colour), dark = new THREE.Color(S.seat.base), head = grey.clone().offsetHSL(0, 0, 0.04)
+    const part = (geo, colour, x, y, z) => {
+        const gg = geo.index ? geo.toNonIndexed() : geo
+        gg.translate(x, y, z)
+        const n = gg.attributes.position.count
+        const col = new Float32Array(n * 3)
+        for (let i = 0; i < n; i++) colour.toArray(col, i * 3)
+        gg.setAttribute("color", new THREE.BufferAttribute(col, 3))
+        return gg
+    }
+    const soft = (w, h, d, r) => (rounded ? new RoundedBoxGeometry(w, h, d, 1, r) : new THREE.BoxGeometry(w, h, d))
+    return mergeGeometries([
+        part(new THREE.BoxGeometry(0.42, 0.28, 0.38), dark, 0, 0.14, -0.02),
+        part(soft(0.48, 0.12, 0.46, 0.04), grey, 0, 0.34, 0.02),
+        part(soft(0.48, 0.62, 0.12, 0.04), grey, 0, 0.68, -0.2),
+        part(new THREE.BoxGeometry(0.4, 0.18, 0.07), head, 0, 0.88, -0.125),
+    ])
+}
+
+// lights on a rectangle around the court, as the roof model lays them out
+function ring(hx, hz, pitch) {
+    const pts = []
+    const nx = Math.floor((2 * hx) / pitch), nz = Math.floor((2 * hz) / pitch)
+    for (let i = 0; i <= nx; i++) { const x = -hx + i * pitch; pts.push([x, -hz], [x, hz]) }
+    for (let j = 1; j < nz; j++) { const z = -hz + j * pitch; pts.push([-hx, z], [hx, z]) }
+    return pts
 }
 
 export default function Arena() {
@@ -130,7 +219,8 @@ export default function Arena() {
     useEffect(() => {
         if (mode !== "still") return
         let on = true
-        loadImage("/design/signature.png").then(sig => { if (on) setStill(woodCanvas(sig, COURT_OPTS).toDataURL("image/jpeg", 0.85)) })
+        Promise.all([loadImage("/design/signature.png"), loadImage("/design/hope-logo.svg"), loadImage("/design/nbbf.png")])
+            .then(([sig, logo, nbbf]) => { if (on) setStill(floorCanvas({ sig, logo, nbbf }, 2048).toDataURL("image/jpeg", 0.85)) })
         return () => { on = false }
     }, [mode])
 
@@ -166,13 +256,13 @@ export default function Arena() {
 
         const scene = new THREE.Scene()
         scene.background = new THREE.Color("#0c0d10")
-        scene.fog = new THREE.Fog("#0c0d10", 48, 95)
+        scene.fog = new THREE.Fog("#0c0d10", 40, 90)
         const pmrem = new THREE.PMREMGenerator(renderer)
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
         scene.environmentIntensity = 0.55
 
         const start = narrow ? CAM.startOnPhones : CAM.start
-        const camera = new THREE.PerspectiveCamera(narrow ? CAM.fovOnPhones : CAM.fov, 1, 0.1, 220)
+        const camera = new THREE.PerspectiveCamera(narrow ? CAM.fovOnPhones : CAM.fov, 1, 0.1, 200)
         camera.position.set(...start.position)
 
         const OB = CAM.orbit
@@ -190,14 +280,22 @@ export default function Arena() {
         controls.addEventListener("start", () => { controls.autoRotate = false; setMoved(true) })
 
         // ---------- materials ----------
-        const concreteTex = new THREE.CanvasTexture(noiseCanvas(256, 128, 46, 260))
-        concreteTex.wrapS = concreteTex.wrapT = THREE.RepeatWrapping
-        concreteTex.repeat.set(6, 6)
-        const concrete = new THREE.MeshStandardMaterial({ color: "#8b8e92", roughness: 0.92, roughnessMap: concreteTex, bumpMap: concreteTex, bumpScale: 0.6 })
-        const darkConcrete = new THREE.MeshStandardMaterial({ color: "#4b4e53", roughness: 0.95, roughnessMap: concreteTex })
-        const metal = new THREE.MeshStandardMaterial({ color: "#c9ced4", metalness: 0.9, roughness: 0.28 })
-        const blackMetal = new THREE.MeshStandardMaterial({ color: "#17191d", metalness: 0.6, roughness: 0.45 })
-        const glass = new THREE.MeshPhysicalMaterial({ color: "#dfe9ef", roughness: 0.04, transparent: true, opacity: 0.18, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide })
+        const concrete = new THREE.MeshStandardMaterial({ color: "#7d8085", roughness: 0.92 })
+        const darkMetal = new THREE.MeshStandardMaterial({ color: "#16181c", metalness: 0.6, roughness: 0.45 })
+        const steel = new THREE.MeshStandardMaterial({ color: "#3a3d41", metalness: 0.55, roughness: 0.5 })
+        const glowing = (colour, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(colour).multiplyScalar(k), toneMapped: false })
+        const unitBox = new THREE.BoxGeometry(1, 1, 1)
+        const tmpM = new THREE.Matrix4(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3()
+        const noTurn = new THREE.Quaternion()
+        // many boxes in one draw: each entry is [x, y, z, sx, sy, sz]
+        const boxes = (list, mat, shadows = false) => {
+            const m = new THREE.InstancedMesh(unitBox, mat, list.length)
+            list.forEach(([x, y, z, sx, sy, sz], i) => m.setMatrixAt(i, tmpM.compose(tmpP.set(x, y, z), noTurn, tmpS.set(sx, sy, sz))))
+            m.castShadow = shadows && high
+            m.receiveShadow = shadows
+            scene.add(m)
+            return m
+        }
 
         // ---------- lights ----------
         scene.add(new THREE.HemisphereLight("#fff6ea", "#1b1713", LT.ambient))
@@ -218,290 +316,279 @@ export default function Arena() {
             scene.add(sp, sp.target)
         }
 
-        // ---------- building ----------
-        const B = P.building
-        const shell = new THREE.Mesh(new THREE.BoxGeometry(B.length, B.height, B.width), new THREE.MeshStandardMaterial({ color: "#16181c", side: THREE.BackSide, roughness: 1 }))
-        shell.position.y = B.height / 2 - 3
-        scene.add(shell)
-        const ground = new THREE.Mesh(new THREE.PlaneGeometry(B.length, B.width), new THREE.MeshStandardMaterial({ color: "#2b2d31", roughness: 0.85, roughnessMap: concreteTex }))
-        ground.rotation.x = -Math.PI / 2
-        ground.position.y = -0.01
-        ground.receiveShadow = true
-        scene.add(ground)
+        // ---------- walls, open at the top so the roof shows ----------
+        const W = P.walls
+        const wallMat = new THREE.MeshStandardMaterial({ color: W.colour, side: THREE.BackSide, roughness: 1 })
+        const hidden = new THREE.MeshBasicMaterial({ visible: false })
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(W.length, W.height, W.width), [wallMat, wallMat, hidden, hidden, wallMat, wallMat])
+        walls.position.y = W.height / 2
+        scene.add(walls)
 
-        // ceiling truss and light banks
-        const CE = P.ceiling
-        const trussGeo = new THREE.BoxGeometry(1, CE.trussSize, CE.trussSize)
-        for (let i = -4; i <= 4; i++) {
-            const a = new THREE.Mesh(trussGeo, blackMetal); a.scale.x = B.length * 0.8; a.position.set(0, CE.height + 0.5, i * CE.trussSpacing); scene.add(a)
-        }
-        for (let i = -5; i <= 5; i++) {
-            const b = new THREE.Mesh(trussGeo, blackMetal); b.scale.x = B.width * 0.8; b.rotation.y = Math.PI / 2; b.position.set(i * CE.trussSpacing, CE.height + 0.2, 0); scene.add(b)
-        }
-        const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 4.7, 4.3), toneMapped: false })
-        const lampGeo = new THREE.BoxGeometry(...CE.lampBanks.size)
-        for (const x of CE.lampBanks.x) for (const z of CE.lampBanks.z) {
-            const lamp = new THREE.Mesh(lampGeo, lampMat); lamp.position.set(x, CE.height, z); scene.add(lamp)
-        }
-
-        // ---------- court and run off ----------
-        const courtPx = high ? 4096 : 2048
-        const courtTex = new THREE.CanvasTexture(woodCanvas(null, { ...COURT_OPTS, width: courtPx }))
-        courtTex.colorSpace = THREE.SRGBColorSpace
-        courtTex.anisotropy = aniso
-        const F = C.finish
-        const court = new THREE.Mesh(
-            new THREE.PlaneGeometry(L, W),
-            new THREE.MeshPhysicalMaterial({ map: courtTex, bumpMap: courtTex, bumpScale: 0.15, roughness: F.roughness, clearcoat: F.clearcoat, clearcoatRoughness: F.clearcoatRoughness, envMapIntensity: F.reflections })
+        // ---------- the floor ----------
+        const floorPx = high ? 4096 : 2048
+        const floorTex = new THREE.CanvasTexture(floorCanvas({}, floorPx))
+        floorTex.colorSpace = THREE.SRGBColorSpace
+        floorTex.anisotropy = aniso
+        const FI = F.finish
+        const floor = new THREE.Mesh(
+            new THREE.PlaneGeometry(F.length, F.width),
+            new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: FI.roughness, clearcoat: FI.clearcoat, clearcoatRoughness: FI.clearcoatRoughness, envMapIntensity: FI.reflections })
         )
-        court.rotation.x = -Math.PI / 2
-        court.position.y = P.runOff.thickness / 2 + 0.01
-        court.receiveShadow = true
-        scene.add(court)
-        const RO = P.runOff
-        const runTop = new THREE.MeshPhysicalMaterial({ color: "#b98149", roughness: F.roughness, clearcoat: F.clearcoat, clearcoatRoughness: F.clearcoatRoughness, envMapIntensity: F.reflections })
-        const runSide = new THREE.MeshStandardMaterial({ color: "#2a1b10" })
-        const runOff = new THREE.Mesh(new THREE.BoxGeometry(L + 2 * RO.beyondBaselines, RO.thickness, W + 2 * RO.beyondSidelines), [runSide, runSide, runTop, runSide, runSide, runSide])
-        runOff.receiveShadow = true
-        scene.add(runOff)
-        const floorY = court.position.y
+        floor.rotation.x = -Math.PI / 2
+        floor.position.y = 0.01
+        floor.receiveShadow = true
+        scene.add(floor)
+        const floorY = floor.position.y
 
-        // ---------- hoops ----------
-        const HP = P.hoops, BB = HP.backboard
-        const white = new THREE.MeshStandardMaterial({ color: "#eef0f2", roughness: 0.35, metalness: 0.1 })
-        const pad = new THREE.MeshStandardMaterial({ color: "#0f5a3a", roughness: 0.7 })
-        const rimMat = new THREE.MeshStandardMaterial({ color: "#ff5a1f", roughness: 0.35, metalness: 0.5 })
-        const netMat = new THREE.MeshBasicMaterial({ color: "#ffffff", wireframe: true, transparent: true, opacity: 0.75 })
-        const lineMat = new THREE.MeshBasicMaterial({ color: "#ffffff", wireframe: true })
-        for (const sgn of [-1, 1]) {
-            // x measured outward from the baseline: negative is on court
-            const out = (d) => sgn * (HL + d)
+        // ---------- hoops: the approved model, one at each endline ----------
+        new GLTFLoader().load(P.hoop.model, (gltf) => {
+            if (disposed) return
+            for (const sgn of [-1, 1]) {
+                const hoop = sgn < 0 ? gltf.scene : gltf.scene.clone()
+                hoop.position.set(sgn * P.hoop.endline, floorY, 0)
+                hoop.rotation.y = sgn < 0 ? 0 : Math.PI
+                hoop.traverse(o => {
+                    if (!o.isMesh) return
+                    o.castShadow = high && o.name !== "net" && o.name !== "glass"
+                    o.receiveShadow = true
+                    if (o.name === "glass") { o.material.transparent = true; o.material.depthWrite = false }
+                })
+                scene.add(hoop)
+            }
+        })
+
+        // ---------- courtside LED boards ----------
+        const LB = P.ledBoards
+        const ledSpots = [
+            ...LB.sides.x.flatMap(x => [{ x, z: -LB.sides.z, ry: 0, len: LB.sides.length, text: LB.sides.text }, { x, z: LB.sides.z, ry: Math.PI, len: LB.sides.length, text: LB.sides.text }]),
+            ...LB.ends.z.flatMap(z => [{ x: -LB.ends.x, z, ry: Math.PI / 2, len: LB.ends.length, text: LB.ends.text }, { x: LB.ends.x, z, ry: -Math.PI / 2, len: LB.ends.length, text: LB.ends.text }]),
+        ]
+        const ledMats = {}
+        for (const b of ledSpots) {
+            const k = `${b.len}`
+            if (!ledMats[k]) {
+                const t = new THREE.CanvasTexture(ledCanvas(b.len, b.text))
+                t.colorSpace = THREE.SRGBColorSpace
+                t.anisotropy = aniso
+                ledMats[k] = new THREE.MeshBasicMaterial({ map: t, toneMapped: false, color: new THREE.Color(0.9, 0.9, 0.9) })
+            }
             const g = new THREE.Group()
-            const baseX = HP.base.frontBehindBaseline + HP.base.length / 2
-            const base = new THREE.Mesh(new THREE.BoxGeometry(HP.base.length, HP.base.height, HP.base.width), pad)
-            base.position.set(out(baseX), floorY + HP.base.height / 2, 0)
-            const poleX = HP.base.frontBehindBaseline + 0.35
-            const pole = new THREE.Mesh(new THREE.BoxGeometry(HP.pole.size, HP.pole.height, HP.pole.size), pad)
-            pole.position.set(out(poleX), floorY + HP.base.height + HP.pole.height / 2 - 0.4, 0)
-            const boardX = -BB.faceFromBaseline
-            const armLen = poleX - boardX
-            const armY = floorY + BB.bottomEdge + BB.height * 0.45
-            const arm = new THREE.Mesh(new THREE.BoxGeometry(armLen, 0.18, 0.18), white)
-            arm.position.set(out(boardX + armLen / 2), armY, 0)
-            const board = new THREE.Mesh(new THREE.BoxGeometry(BB.thickness, BB.height, BB.width), glass)
-            board.position.set(out(boardX - BB.thickness / 2), floorY + BB.bottomEdge + BB.height / 2, 0)
-            const edge = new THREE.Mesh(new THREE.BoxGeometry(BB.thickness + 0.02, BB.height + 0.04, BB.width + 0.04), lineMat)
-            edge.position.copy(board.position)
-            const sq = HP.shooterSquare
-            const square = new THREE.Mesh(new THREE.BoxGeometry(0.02, sq.height, sq.width), lineMat)
-            square.position.set(out(boardX - BB.thickness - 0.01), floorY + HP.rimHeight + sq.height / 2 - 0.05, 0)
-            const rimX = -C.basketFromBaseline
-            const rim = new THREE.Mesh(new THREE.TorusGeometry(HP.rimRadius, 0.02, 10, 32), rimMat)
-            rim.rotation.x = Math.PI / 2
-            rim.position.set(out(rimX), floorY + HP.rimHeight, 0)
-            const net = new THREE.Mesh(new THREE.CylinderGeometry(HP.rimRadius, HP.rimRadius * 0.62, 0.42, 14, 3, true), netMat)
-            net.position.set(out(rimX), floorY + HP.rimHeight - 0.22, 0)
-            for (const m of [base, pole, arm, rim]) { m.castShadow = high; m.receiveShadow = true }
-            g.add(base, pole, arm, board, edge, square, rim, net)
+            g.position.set(b.x, floorY, b.z)
+            g.rotation.y = b.ry
+            const body = new THREE.Mesh(new THREE.BoxGeometry(b.len, LB.height, LB.depth), darkMetal)
+            body.position.y = LB.height / 2
+            body.castShadow = high
+            const face = new THREE.Mesh(new THREE.PlaneGeometry(b.len, LB.height), ledMats[k])
+            face.position.set(0, LB.height / 2, LB.depth / 2 + 0.005)
+            g.add(body, face)
             scene.add(g)
         }
 
-        // ---------- seating ----------
-        const seatGeo = seatGeometry()
-        const stepGeo = new THREE.BoxGeometry(1, 1, 1)
-        const railGeo = new THREE.CylinderGeometry(P.rails.tubeRadius, P.rails.tubeRadius, 1, 8)
-        const postGeo = new THREE.CylinderGeometry(0.025, 0.025, P.rails.height - 0.05, 6)
-        const sectionMeshes = []
-        const anchors = {}
-        const tmpM = new THREE.Matrix4(), tmpS = new THREE.Vector3(), tmpC = new THREE.Color()
-        const upAxis = new THREE.Vector3(0, 1, 0)
-
-        // one block of seats: rows climb away from the court along n, starting at the front centre c
-        const addBlock = ({ c, n, len, rows, d, h, y0, color, id }) => {
-            const nV = new THREE.Vector3(n[0], 0, n[1]).normalize()
-            const tV = new THREE.Vector3(-nV.z, 0, nV.x)
-            const cV = new THREE.Vector3(c[0], 0, c[1])
-            const perRow = Math.max(1, Math.floor(len / P.seat.spacing))
-            const q = new THREE.Quaternion().setFromAxisAngle(upAxis, Math.atan2(-nV.x, -nV.z))
-            const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 })
-            const seats = new THREE.InstancedMesh(seatGeo, mat, perRow * rows)
-            const steps = new THREE.InstancedMesh(stepGeo, concrete, rows + 1)
-            let k = 0
-            for (let r = 0; r < rows; r++) {
-                const rowC = cV.clone().addScaledVector(nV, r * d + d / 2)
-                const y = y0 + (r + 1) * h
-                tmpM.compose(rowC.clone().setY(y / 2), q, tmpS.set(len + 1.4, y, d))
-                steps.setMatrixAt(r, tmpM)
-                for (let i = 0; i < perRow; i++) {
-                    const p = rowC.clone().addScaledVector(tV, (i - (perRow - 1) / 2) * P.seat.spacing).addScaledVector(nV, 0.05).setY(y)
-                    tmpM.compose(p, q, tmpS.set(1, 1, 1))
-                    seats.setMatrixAt(k, tmpM)
-                    tmpC.set(color).offsetHSL(0, 0, (Math.random() - 0.5) * 0.04)
-                    seats.setColorAt(k, tmpC)
-                    k++
-                }
+        // ---------- stands: sixteen rows all round, turning the corners ----------
+        // each row is a frame: the side rows run the full length including the corners,
+        // the end rows fill between them
+        const steps = []
+        for (let r = 0; r < S.rows; r++) {
+            const X = S.frontEnd + r * D, Z = S.frontSide + r * D, top = rowTop(r)
+            for (const k of [-1, 1]) {
+                steps.push([0, top / 2, k * (Z + D / 2), 2 * (X + D), top, D])
+                steps.push([k * (X + D / 2), top / 2, 0, D, top, 2 * Z])
             }
-            // back wall of the block
-            const back = cV.clone().addScaledVector(nV, rows * d + 0.3)
-            const wallH = y0 + rows * h + 1.2
-            tmpM.compose(back.setY(wallH / 2), q, tmpS.set(len + 1.4, wallH, 0.6))
-            steps.setMatrixAt(rows, tmpM)
-            steps.receiveShadow = true
-            seats.receiveShadow = true
-            seats.userData.id = id
-            scene.add(steps, seats)
-
-            // metal rail and glass along the front edge
-            const holder = new THREE.Group()
-            holder.position.copy(cV).addScaledVector(nV, -0.1).setY(y0 + P.rails.height - 0.05)
-            holder.quaternion.copy(q)
-            const top = new THREE.Mesh(railGeo, metal)
-            top.scale.y = len + 1.2
-            top.rotation.z = Math.PI / 2
-            holder.add(top)
-            const pane = new THREE.Mesh(new THREE.PlaneGeometry(len + 1.2, P.rails.height - 0.15), glass)
-            pane.position.y = -(P.rails.height - 0.1) / 2
-            holder.add(pane)
-            const posts = Math.ceil((len + 1.2) / P.rails.postSpacing)
-            for (let i = 0; i <= posts; i++) {
-                const post = new THREE.Mesh(postGeo, metal)
-                post.position.set((i / posts - 0.5) * (len + 1.2), -(P.rails.height - 0.05) / 2, 0)
-                holder.add(post)
-            }
-            scene.add(holder)
-            return { seats, centre: cV.clone().addScaledVector(nV, rows * d * 0.5).setY(y0 + rows * h * 0.55 + 1.4) }
         }
+        boxes(steps, concrete, true)
 
-        // lower bowl: the six menu blocks
+        const seatGeo = seatGeometry(high)
+        const placed = Object.fromEntries(SECTIONS.map(s => [s.id, []]))
+        const half = S.aisleWidth / 2
+        const inAisle = (v, list) => list.some(a => Math.abs(v - a) < half)
+        const P2 = S.seat.pitch
+        for (let r = 0; r < S.rows; r++) {
+            const X = S.frontEnd + r * D, Z = S.frontSide + r * D, y = rowTop(r)
+            const nSide = Math.floor((2 * (X + D)) / P2)
+            for (let i = 0; i < nSide; i++) {
+                const x = -(X + D) + (2 * (X + D) - nSide * P2) / 2 + P2 * (i + 0.5)
+                if (inAisle(x, S.aislesAlongSides)) continue
+                placed[sectionFor("far", x).id].push([x, y, -(Z + D * 0.55), 0])
+                placed[sectionFor("near", x).id].push([x, y, Z + D * 0.55, Math.PI])
+            }
+            const nEnd = Math.floor((2 * Z) / P2)
+            for (let i = 0; i < nEnd; i++) {
+                const z = -Z + (2 * Z - nEnd * P2) / 2 + P2 * (i + 0.5)
+                if (inAisle(z, S.aislesAlongEnds)) continue
+                placed[sectionFor("left", -1).id].push([-(X + D * 0.55), y, z, Math.PI / 2])
+                placed[sectionFor("right", 1).id].push([X + D * 0.55, y, z, -Math.PI / 2])
+            }
+        }
+        const sectionMats = {}
+        const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0)
         for (const s of SECTIONS) {
-            const b = addBlock({ c: s.c, n: s.n, len: s.width, rows: LB.rows, d: LB.rowDepth, h: LB.riser, y0: LB.frontPlatform, color: LB.seatColour, id: s.id })
-            sectionMeshes.push(b.seats)
-            anchors[s.id] = b.centre
-        }
-        // lower bowl corners, not part of the menu
-        const [ix, iz] = LB.corners.inset
-        for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-            addBlock({ c: [cx * (FRONT_END - ix), cz * (FRONT_SIDE - iz)], n: [cx, cz], len: LB.corners.width, rows: LB.rows, d: LB.rowDepth, h: LB.riser, y0: LB.frontPlatform, color: LB.cornerSeatColour, id: null })
-        }
-        // concourse, then the upper bowl behind it
-        const CO = P.concourse
-        const upY = LB.frontPlatform + LB.rows * LB.riser + CO.raise
-        const innerZ = FRONT_SIDE + LB.rows * LB.rowDepth + 0.6
-        const innerX = FRONT_END + LB.rows * LB.rowDepth + 0.6
-        const sideBack = innerZ + CO.width
-        const endBack = innerX + CO.width
-        const upRows = high ? UB.rows : UB.rowsOnPhones
-        for (const u of [
-            { c: [0, -sideBack], n: [0, -1], len: 2 * endBack - 2 },
-            { c: [0, sideBack], n: [0, 1], len: 2 * endBack - 2 },
-            { c: [-endBack, 0], n: [-1, 0], len: 2 * sideBack - 2 },
-            { c: [endBack, 0], n: [1, 0], len: 2 * sideBack - 2 },
-        ]) addBlock({ ...u, rows: upRows, d: UB.rowDepth, h: UB.riser, y0: upY, color: UB.seatColour, id: null })
-        for (const sgn of [-1, 1]) {
-            const a = new THREE.Mesh(new THREE.BoxGeometry(2 * endBack, CO.thickness, CO.width + 0.4), darkConcrete)
-            a.position.set(0, upY - CO.thickness / 2, sgn * (innerZ + CO.width / 2)); scene.add(a)
-            const b = new THREE.Mesh(new THREE.BoxGeometry(CO.width + 0.4, CO.thickness, 2 * innerZ), darkConcrete)
-            b.position.set(sgn * (innerX + CO.width / 2), upY - CO.thickness / 2, 0); scene.add(b)
+            const list = placed[s.id]
+            const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 })
+            const seats = new THREE.InstancedMesh(seatGeo, mat, list.length)
+            list.forEach(([x, y, z, ry], i) => seats.setMatrixAt(i, tmpM.compose(tmpP.set(x, y, z), q.setFromAxisAngle(up, ry), tmpS.set(1, 1, 1))))
+            seats.receiveShadow = true
+            scene.add(seats)
+            sectionMats[s.id] = mat
         }
 
-        // ribbon board facing the court on the front of the upper bowl
-        const RB = P.ledRibbon
-        const ribbonMats = []
-        const rY = upY + RB.aboveConcourse
-        for (const f of [
-            { pos: [0, rY, -sideBack + 0.2], ry: 0, w: 2 * endBack },
-            { pos: [0, rY, sideBack - 0.2], ry: Math.PI, w: 2 * endBack },
-            { pos: [-endBack + 0.2, rY, 0], ry: Math.PI / 2, w: 2 * sideBack },
-            { pos: [endBack - 0.2, rY, 0], ry: -Math.PI / 2, w: 2 * sideBack },
-        ]) {
-            const m = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false })
-            ribbonMats.push({ m, w: f.w })
-            const rb = new THREE.Mesh(new THREE.PlaneGeometry(f.w, RB.height), m)
-            rb.position.set(...f.pos)
-            rb.rotation.y = f.ry
-            scene.add(rb)
+        // invisible blocks over each section, so pointing at the stands is cheap
+        const pickMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 })
+        const pickers = []
+        const XE = S.frontEnd + S.rows * D, ZE = S.frontSide + S.rows * D, YE = rowTop(S.rows) + 1
+        for (const s of SECTIONS) {
+            let b
+            if (s.side === "far" || s.side === "near") {
+                const zc = (s.side === "far" ? -1 : 1) * (S.frontSide + ZE) / 2
+                b = [s.half * XE / 2, YE / 2, zc, XE, YE, ZE - S.frontSide]
+            } else {
+                b = [(s.side === "left" ? -1 : 1) * (S.frontEnd + XE) / 2, YE / 2, 0, XE - S.frontEnd, YE, 2 * S.frontSide]
+            }
+            const m = new THREE.Mesh(unitBox, pickMat)
+            m.position.set(b[0], b[1], b[2])
+            m.scale.set(b[3], b[4], b[5])
+            m.userData.id = s.id
+            scene.add(m)
+            pickers.push(m)
         }
 
-        // ---------- courtside boards with his own branding ----------
-        const CB = P.courtsideBoards
-        const boardMats = []
-        for (let k = 0; k < 4; k++) boardMats.push(new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }))
-        const boardGeo = new THREE.BoxGeometry(CB.width, CB.height, CB.depth)
-        const boardSpots = [
-            ...CB.alongSides.map(x => [x, -(HW + CB.outsideSideline), 0]),
-            ...CB.alongSides.map(x => [x, HW + CB.outsideSideline, Math.PI]),
-            ...CB.alongEnds.map(z => [-(HL + CB.outsideBaseline), z, Math.PI / 2]),
-            ...CB.alongEnds.map(z => [HL + CB.outsideBaseline, z, -Math.PI / 2]),
+        // section boards along the front of each stand, carrying the menu names
+        const FA = S.fascia
+        const fronts = [
+            { side: "far", pos: [0, -(S.frontSide - FA.inset)], ry: 0, len: 2 * S.frontEnd },
+            { side: "near", pos: [0, S.frontSide - FA.inset], ry: Math.PI, len: 2 * S.frontEnd },
+            { side: "left", pos: [-(S.frontEnd - FA.inset), 0], ry: Math.PI / 2, len: 2 * S.frontSide },
+            { side: "right", pos: [S.frontEnd - FA.inset, 0], ry: -Math.PI / 2, len: 2 * S.frontSide },
         ]
-        boardSpots.forEach(([x, z, ry], i) => {
-            const b = new THREE.Mesh(boardGeo, boardMats[i % 4])
-            b.position.set(x, floorY + CB.height / 2, z)
-            b.rotation.y = ry
-            b.castShadow = high
-            scene.add(b)
-        })
-        Promise.all([loadImage("/design/hope-logo.svg"), loadImage("/design/signature.png")]).then(([logo, sig]) => {
-            if (disposed) return
-            for (let k = 0; k < 4; k++) {
-                const tex = new THREE.CanvasTexture(boardCanvas(k, logo, sig))
-                tex.colorSpace = THREE.SRGBColorSpace
-                boardMats[k].map = tex
-                boardMats[k].color.setScalar(0.85)
-                boardMats[k].needsUpdate = true
-            }
-            const ribbon = ribbonCanvas(logo)
-            for (const { m, w } of ribbonMats) {
-                const t = new THREE.CanvasTexture(ribbon)
-                t.colorSpace = THREE.SRGBColorSpace
-                t.wrapS = THREE.RepeatWrapping
-                t.repeat.set(Math.max(1, Math.round(w / 20)), 1)
-                m.map = t; m.color.setScalar(0.9); m.needsUpdate = true
-            }
-            if (sig) {
-                courtTex.image = woodCanvas(sig, { ...COURT_OPTS, width: courtPx })
-                courtTex.needsUpdate = true
-            }
-        })
+        for (const f of fronts) {
+            // where along the board each name falls, seen from the court
+            const ax = [Math.cos(f.ry), -Math.sin(f.ry)]
+            const names = SECTIONS.filter(s => s.side === f.side).map(s => {
+                const along = (s.anchor[0] - f.pos[0]) * ax[0] + (s.anchor[2] - f.pos[1]) * ax[1]
+                return { label: s.label, u: 0.5 + along / f.len }
+            })
+            const t = new THREE.CanvasTexture(fasciaCanvas(f.len, names))
+            t.colorSpace = THREE.SRGBColorSpace
+            t.anisotropy = aniso
+            const board = new THREE.Mesh(new THREE.PlaneGeometry(f.len, FA.height), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, color: new THREE.Color(0.85, 0.85, 0.85) }))
+            board.position.set(f.pos[0], FA.height / 2, f.pos[1])
+            board.rotation.y = f.ry
+            scene.add(board)
+        }
 
-        // ---------- jumbotron with his photo ----------
-        const J = P.jumbotron
+        // ---------- jumbotron ----------
         const jumbo = new THREE.Group()
-        jumbo.position.set(0, J.centreHeight, 0)
-        jumbo.add(new THREE.Mesh(new THREE.BoxGeometry(J.body.width, J.body.height, J.body.width), blackMetal))
-        const photo = new THREE.TextureLoader().load("/design/jumbotron.jpg")
+        const C2 = J.casing, TR = J.topRing, BR = J.bottomRing, SC = J.screens
+        const block = (L2, H2, W2, y, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(L2, H2, W2), mat); m.position.y = y; jumbo.add(m); return m }
+        block(C2.length, C2.height, C2.width, C2.bottom + C2.height / 2, darkMetal)
+        block(TR.length, TR.height, TR.width, TR.bottom + TR.height / 2, darkMetal)
+        block(BR.length, BR.height, BR.width, BR.bottom + BR.height / 2, darkMetal)
+        const photo = new THREE.TextureLoader().load("/design/jumbotron.jpg", (t) => {
+            // crop the photo to fill each screen
+            for (const { mesh, aspect } of screens) {
+                const tex = t.clone()
+                const ia = t.image.width / t.image.height
+                if (ia > aspect) { tex.repeat.set(aspect / ia, 1); tex.offset.set((1 - aspect / ia) / 2, 0) }
+                else { tex.repeat.set(1, ia / aspect); tex.offset.set(0, (1 - ia / aspect) / 2) }
+                tex.needsUpdate = true
+                mesh.material.map = tex
+                mesh.material.needsUpdate = true
+            }
+        })
         photo.colorSpace = THREE.SRGBColorSpace
         photo.anisotropy = aniso
-        const screenMat = new THREE.MeshBasicMaterial({ map: photo, toneMapped: false, color: new THREE.Color(0.9, 0.9, 0.9) })
-        for (let i = 0; i < 4; i++) {
-            const a = (i * Math.PI) / 2
-            const scr = new THREE.Mesh(new THREE.PlaneGeometry(J.screen.width, J.screen.height), screenMat)
-            scr.position.set(Math.sin(a) * (J.body.width / 2 + 0.02), 0, Math.cos(a) * (J.body.width / 2 + 0.02))
-            scr.rotation.y = a
-            jumbo.add(scr)
+        const screens = []
+        const faces = (len, h, y, out, make) => {
+            for (const [x, z, ry, w] of [[0, out[1], 0, len[0]], [0, -out[1], Math.PI, len[0]], [out[0], 0, Math.PI / 2, len[1]], [-out[0], 0, -Math.PI / 2, len[1]]]) {
+                const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), make(w, h))
+                m.position.set(x, y, z)
+                m.rotation.y = ry
+                jumbo.add(m)
+            }
         }
-        const lowRing = new THREE.Mesh(new THREE.CylinderGeometry(J.ringRadius, J.ringRadius, 0.5, 48, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 0.8, 0.25), toneMapped: false, side: THREE.DoubleSide }))
-        lowRing.position.y = -J.body.height / 2 - 0.4
-        jumbo.add(lowRing)
-        const cableLen = CE.height - J.centreHeight - J.body.height / 2
-        for (const [x, z] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) {
-            const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, cableLen, 6), blackMetal)
-            cable.position.set(x, J.body.height / 2 + cableLen / 2, z)
+        faces([SC.long, SC.short], SC.height, SC.centre, [C2.length / 2 + 0.02, C2.width / 2 + 0.02], (w, h) => {
+            const mat = new THREE.MeshBasicMaterial({ toneMapped: false, color: new THREE.Color(0.9, 0.9, 0.9) })
+            screens.push({ mesh: null, aspect: w / h, mat })
+            return mat
+        })
+        // tie each screen mesh to its entry, in the order they were made
+        jumbo.children.filter(m => m.material && screens.some(s => s.mat === m.material)).forEach((m, i) => { screens[i].mesh = m })
+        faces([TR.length - 0.2, TR.width - 0.2], J.topBand.height, J.topBand.centre, [TR.length / 2 + 0.02, TR.width / 2 + 0.02], () => glowing(J.topBand.colour, 1.6))
+        faces([BR.length - 0.2, BR.width - 0.2], J.bottomBand.height, J.bottomBand.centre, [BR.length / 2 + 0.02, BR.width / 2 + 0.02], () => glowing(J.bottomBand.colour, 1.6))
+        const T2 = J.truss, ty = T2.bottom + T2.depth / 2
+        for (const z of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(T2.length, T2.depth, 0.3), steel); m.position.set(0, ty, z * (T2.width / 2 - 0.15)); jumbo.add(m) }
+        for (const x of [-1, 0, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.3, T2.depth, T2.width), steel); m.position.set(x * (T2.length / 2 - 0.15), ty, 0); jumbo.add(m) }
+        const cableLen = J.cables.top - (T2.bottom + T2.depth)
+        for (const [x, z] of J.cables.at) {
+            const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, cableLen, 6), darkMetal)
+            cable.position.set(x, T2.bottom + T2.depth + cableLen / 2, -z)
             jumbo.add(cable)
         }
         scene.add(jumbo)
 
+        // ---------- roof: trusses, purlins, deck, light bridges and floodlights ----------
+        const RT = R.trusses
+        const span = W.width - 0.6
+        const parts = []
+        const add = (geo, x, y, z, rx = 0) => { geo.rotateX(rx); geo.translate(x, y, z); parts.push(geo) }
+        add(new THREE.BoxGeometry(RT.thickness, RT.chord, span), 0, RT.bottom + RT.chord / 2, 0)
+        add(new THREE.BoxGeometry(RT.thickness, RT.chord, span), 0, RT.top - RT.chord / 2, 0)
+        const y0 = RT.bottom + RT.chord, y1 = RT.top - RT.chord
+        for (let z = -span / 2, upward = true; z < span / 2 - 0.01; z += RT.panel, upward = !upward) {
+            const z1 = Math.min(z + RT.panel, span / 2)
+            const dy = (upward ? 1 : -1) * (y1 - y0), dz = z1 - z
+            add(new THREE.BoxGeometry(RT.web, RT.web, Math.hypot(dy, dz)), 0, (y0 + y1) / 2, (z + z1) / 2, -Math.atan2(dy, dz))
+        }
+        const trussGeo = mergeGeometries(parts)
+        const trusses = new THREE.InstancedMesh(trussGeo, steel, RT.x.length)
+        RT.x.forEach((x, i) => trusses.setMatrixAt(i, tmpM.makeTranslation(x, 0, 0)))
+        scene.add(trusses)
+        const PU = R.purlins
+        boxes(PU.z.map(z => [0, RT.top - PU.size / 2, z, W.length - 0.6, PU.size, PU.size]), steel)
+        const BRG = R.bridges
+        boxes([
+            ...BRG.z.map(z => [0, BRG.at + BRG.size / 2, z, W.length - 0.6, BRG.size, BRG.size]),
+            ...BRG.x.map(x => [x, BRG.at + BRG.size / 2, 0, BRG.size, BRG.size, span]),
+        ], steel)
+        const deck = new THREE.Mesh(new THREE.PlaneGeometry(W.length, W.width), new THREE.MeshStandardMaterial({ color: R.deck.colour, roughness: 0.6, metalness: 0.2 }))
+        deck.rotation.x = Math.PI / 2
+        deck.position.y = R.deck.at + 0.15
+        scene.add(deck)
+        const LI = R.lights, HS = LI.housing
+        const courtLights = LI.courtRings.flatMap(rg => ring(rg.x, rg.z, rg.pitch))
+        const standLights = []
+        for (let x = LI.overSides.x[0]; x <= LI.overSides.x[1] + 0.01; x += LI.overSides.pitch) standLights.push([x, -LI.overSides.z], [x, LI.overSides.z])
+        for (let z = LI.overEnds.z[0]; z <= LI.overEnds.z[1] + 0.01; z += LI.overEnds.pitch) standLights.push([-LI.overEnds.x, z], [LI.overEnds.x, z])
+        const hy = (HS.bottom + HS.top) / 2, hh = HS.top - HS.bottom
+        const housingMat = new THREE.MeshStandardMaterial({ color: HS.colour, metalness: 0.5, roughness: 0.5 })
+        boxes([
+            ...courtLights.map(([x, z]) => [x, hy, z, HS.court, hh, HS.court]),
+            ...standLights.map(([x, z]) => [x, hy, z, HS.stands, hh, HS.stands]),
+        ], housingMat)
+        boxes([
+            ...courtLights.map(([x, z]) => [x, HS.bottom - 0.01, z, HS.court - 0.06, 0.02, HS.court - 0.06]),
+            ...standLights.map(([x, z]) => [x, HS.bottom - 0.01, z, HS.stands - 0.06, 0.02, HS.stands - 0.06]),
+        ], glowing(LI.lens, 4))
+        boxes([...courtLights, ...standLights].map(([x, z]) => [x, (HS.top + BRG.at) / 2, z, 0.04, BRG.at - HS.top, 0.04]), darkMetal)
+
         // ---------- ball ----------
         const BA = P.ball
-        const R = BA.displayRadius
+        const BR2 = BA.displayRadius
         const ballTex = new THREE.CanvasTexture(ballCanvas())
         ballTex.colorSpace = THREE.SRGBColorSpace
         const ball = new THREE.Mesh(
-            new THREE.SphereGeometry(R, 48, 32),
+            new THREE.SphereGeometry(BR2, 48, 32),
             new THREE.MeshPhysicalMaterial({ map: ballTex, bumpMap: ballTex, bumpScale: 0.4, roughness: 0.72, sheen: 0.5, sheenColor: new THREE.Color("#ffb08a") })
         )
         ball.castShadow = true
         scene.add(ball)
-        const pos = new THREE.Vector3(REST[0], 0, REST[1])
+        const pos = new THREE.Vector3(BA.rest[0], 0, BA.rest[1])
+
+        // the marks on the floor arrive once their images load
+        Promise.all([loadImage("/design/signature.png"), loadImage("/design/hope-logo.svg"), loadImage("/design/nbbf.png")]).then(([sig, logo, nbbf]) => {
+            if (disposed) return
+            floorTex.image = floorCanvas({ sig, logo, nbbf }, floorPx)
+            floorTex.needsUpdate = true
+        })
 
         // ---------- post processing: ambient occlusion and glow ----------
         const composer = new EffectComposer(renderer)
@@ -517,7 +604,7 @@ export default function Arena() {
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), high ? GL.strength : GL.strengthOnPhones, GL.radius, GL.threshold))
         composer.addPass(new OutputPass())
 
-        // ---------- the sweep into the court, on a tap ----------
+        // ---------- the sweep onto the court, on a tap ----------
         const from = { p: new THREE.Vector3(), t: new THREE.Vector3() }
         const to = { p: new THREE.Vector3(), t: new THREE.Vector3() }
         let sweep = null
@@ -543,7 +630,7 @@ export default function Arena() {
             const r = renderer.domElement.getBoundingClientRect()
             ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
             ray.setFromCamera(ndc, camera)
-            const hit = ray.intersectObjects(sectionMeshes, false)[0]
+            const hit = ray.intersectObjects(pickers, false)[0]
             return hit ? hit.object.userData.id : null
         }
         const onMove = (e) => {
@@ -612,21 +699,20 @@ export default function Arena() {
             }
 
             const id = hoverRef.current
-            for (const mesh of sectionMeshes) {
-                const on = mesh.userData.id === id
-                mesh.material.emissive.copy(on ? onColor : black)
-                mesh.material.emissiveIntensity = on ? 0.6 : 0
+            for (const [sid, mat] of Object.entries(sectionMats)) {
+                const on = sid === id
+                mat.emissive.copy(on ? onColor : black)
+                mat.emissiveIntensity = on ? 0.55 : 0
             }
             const s = SECTIONS.find(x => x.id === id)
-            const goal = v.set(...(s ? [s.ballAt[0], 0, s.ballAt[1]] : [REST[0], 0, REST[1]]))
+            const goal = v.set(...(s ? [s.ball[0], 0, s.ball[1]] : [BA.rest[0], 0, BA.rest[1]]))
             pos.lerp(goal, 1 - Math.exp(-dt * 4))
             const ph = (t % BA.bouncePeriod) / BA.bouncePeriod
             const hgt = BA.bounceHeight * 4 * ph * (1 - ph)
             const sq = ph < 0.06 || ph > 0.94 ? 0.86 : 1
-            ball.position.set(pos.x, floorY + R * sq + hgt, pos.z)
+            ball.position.set(pos.x, floorY + BR2 * sq + hgt, pos.z)
             ball.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq))
             ball.rotation.x += dt * 2.4
-            jumbo.rotation.y += dt * J.turnSpeed
 
             composer.render()
 
@@ -634,7 +720,7 @@ export default function Arena() {
             for (const sec of SECTIONS) {
                 const node = labelEls.current[sec.id]
                 if (!node) continue
-                v.copy(anchors[sec.id]).project(camera)
+                v.set(...sec.anchor).project(camera)
                 const off = v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1
                 node.style.opacity = off ? "0" : "1"
                 node.style.transform = `translate(${(v.x * 0.5 + 0.5) * rect.width}px, ${(-v.y * 0.5 + 0.5) * rect.height}px) translate(-50%, -50%)`

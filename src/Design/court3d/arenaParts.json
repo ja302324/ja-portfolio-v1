@@ -1,146 +1,97 @@
 {
-  "about": "Parts list for the arena entrance. All sizes are in metres, at real arena scale. The origin is centre court on the floor; x runs along the court's length, z across it, y is up. Arena.jsx builds the scene from this file.",
-  "court": {
-    "what": "FIBA playing court, maple, satin finish, Nigeria green keys and centre circle, Jesse's signature at centre",
-    "length": 28,
-    "width": 15,
+  "about": "Parts list for the arena entrance, taken from the five models Jesse approved in 3D Builds (FIBA hoop unit, FIBA court, Arena stands, Arena jumbotron, Arena roof and lights). All sizes are in metres. The origin is centre court on the floor; x runs along the court's length, z across it (the 3D Builds y axis, flipped), y is up. Arena.jsx builds the scene from this file; the hoop is loaded from public/design/models/arena-hoop.glb.",
+  "floor": {
+    "what": "Honey blonde maple boards over the court and the run off, with the painted court, Jesse's signature, the HOPE logo and the NBBF badge",
+    "length": 35,
+    "width": 24,
+    "board": { "length": 3.654, "width": 0.45, "seam": 0.006 },
+    "tones": ["#e6c690", "#e3c38d", "#e8c893"],
+    "seam": "#d6b783",
+    "lines": "#141517",
     "lineWidth": 0.05,
-    "keyWidth": 4.9,
-    "keyDepth": 5.8,
-    "centreCircleRadius": 1.8,
-    "threePointRadius": 6.75,
-    "threePointCornerDistance": 6.6,
-    "basketFromBaseline": 1.575,
-    "finish": { "roughness": 0.62, "clearcoat": 0.22, "clearcoatRoughness": 0.45, "reflections": 0.45 },
-    "attaches": "Laid on the run off floor, 0.07 above the arena floor"
+    "paint": "#0f5a3a",
+    "signature": { "width": 9, "fill": "#0f5a3a", "outline": "#ff5a1f", "outlineWidth": 0.06 },
+    "hopeLogo": { "width": 5, "at": [-4.182, 4.9], "colour": "#0f5a3a" },
+    "nbbf": { "width": 2.2, "at": [4.4, -5.2] },
+    "finish": { "roughness": 0.55, "clearcoat": 0.25, "clearcoatRoughness": 0.4, "reflections": 0.45 }
   },
-  "runOff": {
-    "what": "Wood surround past the lines, where the boards and stanchions stand",
-    "beyondSidelines": 2.5,
-    "beyondBaselines": 3.5,
-    "thickness": 0.12,
-    "attaches": "Centred under the court on the arena floor"
+  "court": { "length": 28, "width": 15 },
+  "hoop": {
+    "what": "The approved FIBA hoop unit, one at each endline, the board face 1.2 m inside the line",
+    "model": "/design/models/arena-hoop.glb",
+    "endline": 14
   },
-  "hoops": {
-    "what": "Two portable stanchions with glass backboards, padded in green",
-    "rimHeight": 3.05,
-    "rimRadius": 0.225,
-    "backboard": { "width": 1.8, "height": 1.05, "thickness": 0.03, "bottomEdge": 2.9, "faceFromBaseline": 1.2 },
-    "shooterSquare": { "width": 0.59, "height": 0.45 },
-    "base": { "length": 1.4, "width": 1.7, "height": 1.0, "frontBehindBaseline": 1.0 },
-    "pole": { "size": 0.28, "height": 3.5 },
-    "attaches": "Base sits on the run off behind each baseline; the arm reaches over the baseline to the backboard"
-  },
-  "courtsideBoards": {
-    "what": "LED boards with HOPE, Jesse's signature, his name and the HOPE handle",
-    "width": 2.6,
-    "height": 0.75,
-    "depth": 0.12,
-    "outsideSideline": 1.6,
-    "outsideBaseline": 2.6,
-    "alongSides": [-9, -3, 3, 9],
-    "alongEnds": [-5, 5],
-    "attaches": "Stand on the run off facing the court"
-  },
-  "seat": {
-    "what": "Moulded stadium seat on a stem",
-    "width": 0.46,
-    "depth": 0.42,
-    "panHeight": 0.44,
-    "backHeight": 0.5,
-    "backTilt": 0.18,
-    "spacing": 0.52,
-    "attaches": "Bolted to the tread of each row, facing the court"
-  },
-  "rails": {
-    "what": "Brushed metal rail with glass panels along the front of every block",
-    "height": 1.0,
-    "postSpacing": 1.5,
-    "tubeRadius": 0.035,
-    "attaches": "Fixed to the front edge of each block's first row"
-  },
-  "lowerBowl": {
-    "what": "Green lower bowl; its six blocks are the menu",
-    "rows": 14,
-    "rowDepth": 0.85,
-    "riser": 0.4,
-    "frontPlatform": 0.3,
-    "frontOffsetSide": 4.0,
-    "frontOffsetEnd": 4.5,
-    "seatColour": "#13704a",
-    "cornerSeatColour": "#0e5b3c",
-    "sections": [
-      { "id": "creative", "label": "Creative", "to": "/design/creative", "side": "far", "centre": -10.4, "width": 9.5, "ball": [-10.4, 1.2] },
-      { "id": "home", "label": "Home", "to": "/design/home", "side": "far", "centre": 0, "width": 9.5, "ball": [0, 1.2] },
-      { "id": "software", "label": "Software", "to": "/design/software", "side": "far", "centre": 10.4, "width": 9.5, "ball": [10.4, 1.2] },
-      { "id": "hope", "label": "The HOPE Project", "to": "/design/hope", "side": "left", "centre": 0, "width": 18, "ball": [4.6, 1.6] },
-      { "id": "about", "label": "About", "to": "/design/home#about", "side": "right", "centre": 0, "width": 18, "ball": [-4.6, 1.6] },
-      { "id": "contact", "label": "Contact", "to": "/design/home#contact", "side": "near", "centre": 0, "width": 30, "ball": [0, 1.2] }
-    ],
-    "corners": { "width": 6, "inset": [1.0, 0.9] },
-    "attaches": "Front row starts behind the run off; each row steps up and back from the one in front; a back wall closes each block"
-  },
-  "concourse": {
-    "what": "Walkway between the two bowls",
-    "width": 3.0,
-    "raise": 1.6,
-    "thickness": 0.3,
-    "attaches": "Rests on the back walls of the lower bowl"
-  },
-  "upperBowl": {
-    "what": "Grey upper bowl on all four sides, steeper than the lower bowl",
-    "rows": 12,
-    "rowsOnPhones": 7,
-    "rowDepth": 0.8,
-    "riser": 0.6,
-    "seatColour": "#2c3038",
-    "attaches": "Starts at the back of the concourse"
-  },
-  "ledRibbon": {
-    "what": "Orange HOPE ribbon board on the front of the upper bowl",
+  "ledBoards": {
+    "what": "Courtside LED boards showing JESSEADAMU.COM with orange accents",
+    "words": "JESSEADAMU.COM",
     "height": 0.9,
-    "aboveConcourse": 0.55,
-    "attaches": "Mounted on the upper bowl's front rail line, facing the court"
+    "depth": 0.22,
+    "sides": { "length": 6.4, "x": [-10.5, -3.5, 3.5, 10.5], "z": 9.41, "text": 0.36 },
+    "ends": { "length": 5, "x": 16.81, "z": [-4.25, 4.25], "text": 0.3 }
+  },
+  "stands": {
+    "what": "Sixteen rows all round the floor, turning the corners; each section is a menu item",
+    "rows": 16,
+    "tread": 0.85,
+    "rise": 0.4,
+    "firstRow": 0.5,
+    "frontSide": 12,
+    "frontEnd": 17.5,
+    "aislesAlongSides": [-8.75, 0, 8.75],
+    "aislesAlongEnds": [0],
+    "aisleWidth": 1.2,
+    "seat": { "pitch": 0.52, "colour": "#55585b", "base": "#232527" },
+    "fascia": { "height": 1.3, "colour": "#16191b", "text": 0.7, "inset": 0.03 },
+    "sections": [
+      { "id": "software", "label": "Software", "to": "/design/software", "side": "far", "half": -1, "ball": [-8.75, -8.4] },
+      { "id": "hope", "label": "The HOPE Project", "to": "/design/hope", "side": "far", "half": 1, "ball": [8.75, -8.4] },
+      { "id": "home", "label": "Home", "to": "/design/home", "side": "near", "half": -1, "ball": [-8.75, 8.4] },
+      { "id": "creative", "label": "Creative", "to": "/design/creative", "side": "near", "half": 1, "ball": [8.75, 8.4] },
+      { "id": "about", "label": "About", "to": "/design/home#about", "side": "left", "half": 0, "ball": [-15.3, 1.6] },
+      { "id": "contact", "label": "Contact", "to": "/design/home#contact", "side": "right", "half": 0, "ball": [15.3, -1.6] }
+    ]
   },
   "jumbotron": {
-    "what": "Centre hung four sided scoreboard showing Jesse's photo, with an orange ring below",
-    "screen": { "width": 7.9, "height": 4.44 },
-    "body": { "width": 8.6, "height": 5.2 },
-    "centreHeight": 15.5,
-    "ringRadius": 4.6,
-    "turnSpeed": 0.07,
-    "attaches": "Hung from the ceiling truss on four cables over centre court"
+    "what": "Centre hung board with four screens showing Jesse's photo, an orange band on the top ring and a green band on the bottom ring",
+    "casing": { "length": 11, "width": 7, "bottom": 13, "height": 6.5 },
+    "topRing": { "length": 11.8, "width": 7.8, "bottom": 19.5, "height": 1 },
+    "bottomRing": { "length": 9, "width": 5.6, "bottom": 12, "height": 1 },
+    "screens": { "long": 10.4, "short": 6.4, "height": 6, "centre": 16.25 },
+    "topBand": { "colour": "#ff5a1f", "centre": 20, "height": 0.6 },
+    "bottomBand": { "colour": "#1a8a5a", "centre": 12.5, "height": 0.6 },
+    "truss": { "length": 10, "width": 6, "bottom": 20.5, "depth": 0.8 },
+    "cables": { "at": [[4.85, 2.85], [-4.85, 2.85], [4.85, -2.85], [-4.85, -2.85]], "top": 26 }
   },
-  "ceiling": {
-    "what": "Black steel truss grid with light banks",
-    "height": 26,
-    "trussSpacing": 7,
-    "trussSize": 0.35,
-    "lampBanks": { "x": [-17.5, -10.5, -3.5, 3.5, 10.5, 17.5], "z": [-7, 7], "size": [2.6, 0.12, 0.7] },
-    "attaches": "Spans the building shell; the jumbotron and lights hang from it"
+  "roof": {
+    "what": "Nine steel trusses every 7 m across the width, purlins, a tinted deck, and light bridges the floodlights hang from",
+    "trusses": { "x": [-28, -21, -14, -7, 0, 7, 14, 21, 28], "bottom": 23.8, "top": 26, "chord": 0.4, "web": 0.14, "panel": 3.2, "thickness": 0.4 },
+    "purlins": { "z": [-22.4, -16, -9.6, -3.2, 3.2, 9.6, 16, 22.4], "size": 0.25 },
+    "bridges": { "z": [-19, -7.5, -4.8, 4.8, 7.5, 19], "x": [-25, -14, -9, 9, 14, 25], "at": 23.8, "size": 0.2 },
+    "deck": { "at": 26, "colour": "#1e232b" },
+    "lights": {
+      "housing": { "bottom": 23.15, "top": 23.5, "court": 0.52, "stands": 0.42, "colour": "#26282b" },
+      "lens": "#fff3d6",
+      "courtRings": [{ "x": 14, "z": 7.5, "pitch": 2.5 }, { "x": 9, "z": 4.8, "pitch": 2.4 }],
+      "overSides": { "x": [-27, 27], "pitch": 4.5, "z": 19 },
+      "overEnds": { "z": [-15, 15], "pitch": 5, "x": 25 }
+    }
   },
-  "building": {
-    "what": "Shell of the arena and the floor around the court",
-    "length": 92,
-    "width": 78,
-    "height": 32,
-    "attaches": "Encloses everything"
-  },
+  "walls": { "length": 62.2, "width": 51.2, "height": 26, "colour": "#2b2e31" },
   "lights": {
-    "key": { "position": [9, 30, 7], "intensity": 1.3, "shadowArea": [44, 32] },
-    "spots": { "positions": [[-10, 23, -4.5], [10, 23, -4.5], [-10, 23, 4.5], [10, 23, 4.5]], "intensity": 130, "angle": 0.5, "softness": 0.85 },
-    "ambient": 0.35,
+    "key": { "position": [9, 30, 7], "intensity": 1.2, "shadowArea": [44, 32] },
+    "spots": { "positions": [[-10, 23, -4.8], [10, 23, -4.8], [-10, 23, 4.8], [10, 23, 4.8], [0, 23, -7.5], [0, 23, 7.5]], "intensity": 110, "angle": 0.55, "softness": 0.85 },
+    "ambient": 0.4,
     "exposure": 0.95,
-    "glow": { "strength": 0.28, "strengthOnPhones": 0.2, "radius": 0.45, "threshold": 0.97 }
+    "glow": { "strength": 0.3, "strengthOnPhones": 0.22, "radius": 0.45, "threshold": 0.95 }
   },
-  "ball": { "radius": 0.12, "displayRadius": 0.35, "bouncePeriod": 0.62, "bounceHeight": 3, "note": "Shown about three times real size so it still reads from the stands" },
+  "ball": { "displayRadius": 0.35, "bouncePeriod": 0.62, "bounceHeight": 3, "rest": [-3.4, 2.6], "note": "Shown about three times real size so it still reads from the stands" },
   "camera": {
-    "fov": 44,
-    "fovOnPhones": 60,
-    "start": { "position": [-17, 12.5, 21], "target": [0, 0.5, 0] },
-    "startOnPhones": { "position": [-13, 15, 24], "target": [0, 0.5, 0] },
-    "courtside": { "position": [-6.5, 1.75, 9.6], "target": [2, 1.6, 0], "note": "Standing eye height at the near sideline, looking across at the far stands and the right hoop" },
+    "fov": 46,
+    "fovOnPhones": 62,
+    "start": { "position": [-14, 11, 19], "target": [0, 1.5, 0] },
+    "startOnPhones": { "position": [-11, 12.5, 21.5], "target": [0, 1.5, 0] },
+    "courtside": { "position": [-6.5, 1.75, 9.9], "target": [2, 1.8, 0], "note": "Standing eye height just behind the near LED boards, looking across at the far stands and the right hoop" },
     "sweepSeconds": 3.2,
-    "orbit": { "minDistance": 13, "minDistanceCourtside": 5, "maxDistance": 30, "maxDistanceOnPhones": 34, "minPolar": 0.3, "maxPolar": 1.25 }
+    "orbit": { "minDistance": 12, "minDistanceCourtside": 5, "maxDistance": 26, "maxDistanceOnPhones": 27, "minPolar": 0.5, "maxPolar": 1.25 }
   }
 }
