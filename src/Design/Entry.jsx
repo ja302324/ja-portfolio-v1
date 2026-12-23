@@ -61,6 +61,7 @@ export default function Entry() {
                     <div className={`ct3-plane${narrowView ? " ct3-plane--half" : ""}`}>
                         <div className="ct3-apron" aria-hidden="true" />
                         <CourtFloor half={narrowView} />
+                        <div className="ct3-gloss" aria-hidden="true" />
 
                         <nav className="ct3-layer" aria-label="Main">
                             {menu.map((item, i) => {
@@ -101,6 +102,7 @@ export default function Entry() {
                     </div>
                 </div>
 
+                <div className="ct3-floor-shadow" aria-hidden="true" />
                 <DesignBar />
             </main>
         </MotionConfig>

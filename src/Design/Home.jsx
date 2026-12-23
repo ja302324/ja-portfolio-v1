@@ -55,15 +55,6 @@ export default function DesignHome() {
     return (
         <MotionConfig reducedMotion="user">
             <div className="ds hm" id="top">
-                <header className="ds-top">
-                    <Link to="/design" className="ds-logo">JA</Link>
-                    <nav>
-                        <Link to="/design/creative">Creative</Link>
-                        <Link to="/design/software">Software</Link>
-                        <Link to="/design/hope">HOPE</Link>
-                        <a href="#contact">Contact</a>
-                    </nav>
-                </header>
 
                 <section className="hm-hero">
                     <Wall />

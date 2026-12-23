@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, useParams, Navigate } from "react-router-dom"
 import { motion, AnimatePresence, MotionConfig } from "motion/react"
 import { events } from "../data/portfolioWork"
+import { coverOf } from "./DoorPage"
 import { Footer, ease } from "./Parts"
 import DesignBar from "./DesignBar"
 import "../css/design.css"
@@ -18,56 +19,64 @@ export default function Project() {
     }, [])
     if (index < 0) return <Navigate to="/design/creative" replace />
     const event = events[index]
-    const next = events[(index + 1) % events.length]
 
     return (
         <MotionConfig reducedMotion="user">
             <div className="ds pj" id="top">
-                <header className="ds-top ds-top--solid">
-                    <Link to="/design" className="ds-logo">JA</Link>
-                    <nav>
-                        <Link to="/design/home">Home</Link>
-                        <Link to="/design/creative">Creative</Link>
-                        <Link to="/design/software">Software</Link>
-                        <Link to="/design/hope">HOPE</Link>
-                    </nav>
-                </header>
 
-                <section className="pj-head">
+                <section className="bh-head">
                     <Link to="/design/creative" className="pj-back">All projects</Link>
-                    <p className="ds-eyebrow">{event.number}</p>
-                    <h1>{event.title[0]} <span>{event.title[1]}</span></h1>
-                    {event.intro && <p className="pj-intro">{event.intro}</p>}
+                    <h1 className="bh-title">{event.title.join(" ")}</h1>
+                    <div className="bh-owner">
+                        <img src="/design/portrait.jpg" alt="" />
+                        <span>Jesse Adamu</span>
+                        <em>{event.categories.reduce((n, c) => n + c.pieces.length, 0)} pieces</em>
+                    </div>
+                    <ul className="bh-tags">{event.categories.map(c => <li key={c.id}>{c.label}</li>)}</ul>
                 </section>
 
-                {event.categories.map(cat => (
-                    <section key={cat.id} className="pj-cat">
-                        <h2>{cat.label}</h2>
-                        <div className="pj-grid">
-                            {cat.pieces.map((piece, i) => (
-                                <motion.button
-                                    key={`${cat.id}-${i}`}
-                                    type="button"
-                                    className={`pj-piece${piece.type === "video" ? " pj-piece--video" : ""}`}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.5, ease, delay: (i % 4) * 0.04 }}
-                                    onClick={() => setOpen(piece)}
-                                >
-                                    <img src={piece.image} alt={piece.title} loading="lazy" />
-                                    {piece.type === "video" && <span className="pj-play">Watch</span>}
-                                    <span className="pj-cap">{piece.title}</span>
-                                </motion.button>
-                            ))}
-                        </div>
-                    </section>
-                ))}
+                <article className="bh-body">
+                    {event.intro && <p className="bh-intro">{event.intro}</p>}
+                    {event.categories.map(cat => (
+                        <section key={cat.id} className="bh-module">
+                            <h2 className="bh-module-title">{cat.label}<span>{cat.pieces.length}</span></h2>
+                            <div className={`bh-stack bh-stack--${Math.min(cat.pieces.length, 2)}${cat.pieces.every(pc => pc.type === "video") ? " bh-stack--video" : ""}`}>
+                                {cat.pieces.map((piece, i) => (
+                                    <motion.button
+                                        key={`${cat.id}-${i}`}
+                                        type="button"
+                                        className={`bh-piece${piece.type === "video" ? " bh-piece--video" : ""}`}
+                                        initial={{ opacity: 0, y: 24 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+                                        transition={{ duration: 0.6, ease }}
+                                        onClick={() => setOpen(piece)}
+                                    >
+                                        <img src={piece.image} alt={piece.title} loading="lazy" />
+                                        {piece.type === "video" && <span className="pj-play">Watch</span>}
+                                        <span className="bh-cap">{piece.title}</span>
+                                    </motion.button>
+                                ))}
+                            </div>
+                        </section>
+                    ))}
+                </article>
 
-                <Link to={`/design/creative/${next.id}`} className="pj-next">
-                    <span className="ds-eyebrow">Next project</span>
-                    <span>{next.title.join(" ")}</span>
-                </Link>
+                <section className="bh-more">
+                    <div className="bh-more-head">
+                        <img src="/design/portrait.jpg" alt="" />
+                        <div><strong>Jesse Adamu</strong><span>More projects</span></div>
+                    </div>
+                    <div className="be-grid">
+                        {[1, 2, 3, 4].map(k => events[(index + k) % events.length]).map(ev => (
+                            <Link key={ev.id} to={`/design/creative/${ev.id}`} className="be-card">
+                                <span className="be-cover"><img src={coverOf(ev)} alt="" loading="lazy" /><span className="be-hover">{ev.title.join(" ")}</span></span>
+                                <span className="be-title">{ev.title.join(" ")}</span>
+                                <span className="be-owner">Jesse Adamu</span>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
 
                 <AnimatePresence>
                     {open && (

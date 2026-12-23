@@ -138,9 +138,9 @@ function CreativeWork() {
                             transition={{ duration: 0.6, ease, delay: (i % 4) * 0.05 }}
                         >
                             <Link to={`/design/creative/${event.id}`} className="be-card">
-                                <span className="be-cover"><img src={coverOf(event)} alt="" loading="lazy" /></span>
+                                <span className="be-cover"><img src={coverOf(event)} alt="" loading="lazy" /><span className="be-hover">{event.title.join(" ")}</span></span>
                                 <span className="be-title">{event.title.join(" ")}</span>
-                                <span className="be-meta">{count} pieces</span>
+                                <span className="be-owner">Jesse Adamu <em>{count} pieces</em></span>
                             </Link>
                         </motion.div>
                     )
@@ -207,15 +207,6 @@ export default function DoorPage({ kind }) {
     return (
         <MotionConfig reducedMotion="user">
             <div className={`ds dp dp--${kind}`} id="top">
-                <header className="ds-top">
-                    <Link to="/design" className="ds-logo">JA</Link>
-                    <nav>
-                        <Link to="/design/home">Home</Link>
-                        <Link to="/design/creative">Creative</Link>
-                        <Link to="/design/software">Software</Link>
-                        <Link to="/design/hope">HOPE</Link>
-                    </nav>
-                </header>
                 <Hero page={page} />
                 {kind === "software" && <SoftwareWork />}
                 {kind === "creative" && <CreativeWork />}
