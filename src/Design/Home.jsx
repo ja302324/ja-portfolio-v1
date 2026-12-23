@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { motion, MotionConfig } from "motion/react"
 import { designs, screens, EMAIL } from "./data"
@@ -37,6 +37,15 @@ const doors = [
 
 export default function DesignHome() {
     const { hash } = useLocation()
+    // Hover grows a door on desktop. On touch screens the first tap opens it wide, the second tap goes in.
+    const [openDoor, setOpenDoor] = useState("creative")
+    const onDoorTap = (id) => (event) => {
+        const touch = window.matchMedia("(hover: none)").matches
+        if (touch && openDoor !== id) {
+            event.preventDefault()
+            setOpenDoor(id)
+        }
+    }
     useEffect(() => {
         if (!hash) return
         const el = document.querySelector(hash)
@@ -84,13 +93,13 @@ export default function DesignHome() {
                     {doors.map((door, i) => (
                         <motion.div
                             key={door.id}
-                            className={`hm-door hm-door--${door.id}`}
+                            className={`hm-door hm-door--${door.id}${openDoor === door.id ? " is-open" : ""}`}
                             initial={{ opacity: 0, y: 40 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: "0px 0px -10% 0px" }}
                             transition={{ duration: 0.8, ease, delay: i * 0.08 }}
                         >
-                            <Link to={door.to}>
+                            <Link to={door.to} onClick={onDoorTap(door.id)}>
                                 {door.image && <img className="hm-door-img" src={door.image} alt="" loading="lazy" />}
                                 {door.id === "software" && (
                                     <pre className="hm-door-code" aria-hidden="true">{[
