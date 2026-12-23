@@ -415,3 +415,12 @@
 @media (prefers-reduced-motion: reduce) {
     .ct3-bounce, .ct3-shadow, .ct3-bounce .bb { animation: none; }
 }
+
+/* The ball lands on top of the word you point at. */
+.ct3-bounce { transition: bottom 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.ct3-ballpos.on-word .ct3-bounce { bottom: 58px; }
+.ct3-shadow { transition: opacity 0.3s; }
+.ct3-ballpos.on-word .ct3-shadow { opacity: 0 !important; visibility: hidden; }
+@media (max-width: 760px) {
+    .ct3-ballpos.on-word .ct3-bounce { bottom: 48px; }
+}

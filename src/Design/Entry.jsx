@@ -39,7 +39,7 @@ export default function Entry() {
     const go = (item) => (event) => {
         event.preventDefault()
         setTarget(item.id)
-        setTimeout(() => navigate(item.to), 650)
+        setTimeout(() => navigate(item.to), 900)
     }
 
     return (
@@ -68,7 +68,6 @@ export default function Entry() {
                                 const on = target === item.id
                                 return (
                                     <div key={item.id} className={`ct3-spot${on ? " is-on" : ""}`} style={{ left: `${mx}%`, top: `${my}%` }}>
-                                        <span className="ct3-ring" aria-hidden="true" />
                                         <div className="ct3-up">
                                             <Link
                                                 to={item.to}
@@ -79,7 +78,6 @@ export default function Entry() {
                                                 onMouseLeave={() => setTarget("rest")}
                                                 onFocus={() => setTarget(item.id)}
                                             >
-                                                <span className="ct3-num">{String(i + 1).padStart(2, "0")}</span>
                                                 {item.label}
                                             </Link>
                                         </div>
@@ -88,7 +86,7 @@ export default function Entry() {
                             })}
 
                             <motion.div
-                                className="ct3-ballpos"
+                                className={`ct3-ballpos${target !== "rest" ? " on-word" : ""}`}
                                 initial={false}
                                 animate={{ left: `${x}%`, top: `${y}%` }}
                                 transition={{ type: "spring", stiffness: 60, damping: 15 }}
