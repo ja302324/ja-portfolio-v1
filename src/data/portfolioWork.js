@@ -117,7 +117,7 @@ const pg = path => `/images/personal-graphics/${path}`
 
 export const wngaSpotlight = {
     title: "My canvas. Top 5 designs, their legacy.",
-    intro: "Five designs I'd point to first if someone asked what two years of this work actually looked like.",
+    intro: "Five designs I'd point to first if someone asked what three years of this work actually looked like.",
     images: [wnga1, wnga2, wnga3, wnga4, wnga5, wnga6, wnga7],
 }
 

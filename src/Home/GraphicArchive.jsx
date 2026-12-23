@@ -66,7 +66,7 @@ export default function GraphicArchive() {
                 <div className="nb-hero-copy">
                     <span className="nb-hero-eyebrow">Content lead, Team Nigeria Basketball</span>
                     <h2>Nigeria Basketball</h2>
-                    <p>Two years running content for D'Tigers, D'Tigress and U19 Nigeria, with admin access to @officialteamnigeriabasketball.</p>
+                    <p>Three years running content for D'Tigers, D'Tigress and U19 Nigeria, with admin access to @officialteamnigeriabasketball.</p>
                 </div>
             </div>
 
