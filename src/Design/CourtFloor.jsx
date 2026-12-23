@@ -61,7 +61,6 @@ export default function CourtFloor({ half = false }) {
                 <g>
                     <circle cx="470" cy="250" r="60" className="cf-paint" />
                     <circle cx="470" cy="250" r="60" className="cf-line" />
-                    <circle cx="470" cy="250" r="20" className="cf-line" />
                     <image href="/design/signature.png" x="380" y="204" width="180" height="92" className="cf-sig" />
                 </g>
             )}
