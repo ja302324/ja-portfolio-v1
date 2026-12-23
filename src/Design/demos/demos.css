@@ -147,3 +147,4 @@
     .gr-cmp span { display: none; }
     .gr-prog { display: none; }
 }
+.gr-spot-card .gr-init, .gr-prof .gr-init { color: #fff; font-size: 14px; }
