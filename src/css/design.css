@@ -663,3 +663,5 @@
 }
 .ct3-name { bottom: 34px; }
 .ct3-name h1 { font-size: clamp(40px, 5vw, 76px); }
+.bh-stack--3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .bh-stack--3 { grid-template-columns: 1fr 1fr; } }

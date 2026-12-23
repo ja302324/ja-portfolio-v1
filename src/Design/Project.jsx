@@ -40,7 +40,7 @@ export default function Project() {
                     {event.categories.map(cat => (
                         <section key={cat.id} className="bh-module">
                             <h2 className="bh-module-title">{cat.label}<span>{cat.pieces.length}</span></h2>
-                            <div className={`bh-stack bh-stack--${Math.min(cat.pieces.length, 2)}${cat.pieces.every(pc => pc.type === "video") ? " bh-stack--video" : ""}`}>
+                            <div className={`bh-stack bh-stack--${cat.pieces.length === 1 ? 1 : cat.pieces.length % 2 === 0 && cat.pieces.length < 6 ? 2 : 3}${cat.pieces.every(pc => pc.type === "video") ? " bh-stack--video" : ""}`}>
                                 {cat.pieces.map((piece, i) => (
                                     <motion.button
                                         key={`${cat.id}-${i}`}
