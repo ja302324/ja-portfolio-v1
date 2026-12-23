@@ -150,7 +150,7 @@ function CreativeWork() {
     )
 }
 
-// Draft for Jesse's review. Built only from what he and the HOPE brand kit have stated.
+// Built only from what he and the HOPE brand kit have stated.
 const chapters = [
     {
         title: "What HOPE is",
@@ -179,7 +179,6 @@ function HopeWork() {
     return (
         <section className="dp-work dp-work--hope">
             <img className="hp-logo" src="/design/hope-logo.svg" alt="The HOPE Project" />
-            <p className="hp-draft">Draft for Jesse's review</p>
             <div className="hp-chapters">
                 {chapters.map((c, i) => (
                     <motion.article
