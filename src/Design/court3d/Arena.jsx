@@ -431,7 +431,8 @@ export default function Arena() {
             sectionMats[s.id] = mat
         }
 
-        // invisible blocks over each section, so pointing at the stands is cheap
+        // invisible blocks over each section, so pointing at the stands is cheap. They sit on
+        // their own layer, which the camera never draws, so the shading passes ignore them too
         const pickMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 })
         const pickers = []
         const XE = S.frontEnd + S.rows * D, ZE = S.frontSide + S.rows * D, YE = rowTop(S.rows) + 1
@@ -447,6 +448,7 @@ export default function Arena() {
             m.position.set(b[0], b[1], b[2])
             m.scale.set(b[3], b[4], b[5])
             m.userData.id = s.id
+            m.layers.set(1)
             scene.add(m)
             pickers.push(m)
         }
@@ -624,6 +626,7 @@ export default function Arena() {
 
         // ---------- pointing at a section ----------
         const ray = new THREE.Raycaster()
+        ray.layers.set(1)
         const ndc = new THREE.Vector2()
         let downAt = null
         const pick = (e) => {
