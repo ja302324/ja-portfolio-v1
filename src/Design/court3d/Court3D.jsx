@@ -139,7 +139,7 @@ function Still({ gym }) {
     }, [])
     return (
         <div className="c3-still" aria-hidden="true">
-            {gym && <div className="c3-still-jumbo"><img src="/design/court-angle.jpg" alt="" /></div>}
+            {gym && <div className="c3-still-jumbo"><img src="/design/jumbotron.jpg" alt="" /></div>}
             {src && <img className="c3-still-floor" src={src} alt="" />}
         </div>
     )
@@ -250,10 +250,8 @@ export default function Court3D({ variant = "floor" }) {
             jumbo.position.set(0, 10.5, 0)
             const body = new THREE.Mesh(new THREE.BoxGeometry(7.4, 4.6, 7.4), new THREE.MeshStandardMaterial({ color: "#0b0b0c", roughness: 0.5, metalness: 0.6 }))
             jumbo.add(body)
-            const photo = new THREE.TextureLoader().load("/design/court-angle.jpg")
+            const photo = new THREE.TextureLoader().load("/design/jumbotron.jpg")
             photo.colorSpace = THREE.SRGBColorSpace
-            photo.repeat.set(0.55, 0.75)
-            photo.offset.set(0.42, 0.18)
             const screenMat = new THREE.MeshBasicMaterial({ map: photo, toneMapped: false })
             for (let i = 0; i < 4; i++) {
                 const s = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 3.9), screenMat)
