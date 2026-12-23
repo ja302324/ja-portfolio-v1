@@ -17,6 +17,7 @@ const Court3D = lazy(() => import("./Design/court3d/Court3D"))
 const Arena = lazy(() => import("./Design/court3d/Arena"))
 const GreenRoomDemo = lazy(() => import("./Design/demos/GreenRoomDemo"))
 const KleosDemo = lazy(() => import("./Design/demos/KleosDemo"))
+const TastyFingersDemo = lazy(() => import("./Design/demos/TastyFingersDemo"))
 
 const wait = (el) => <Suspense fallback={<div className="ds" />}>{el}</Suspense>
 
@@ -38,6 +39,7 @@ const App = () => {
             <Route path="/design/demo/hope-hq" element={wait(<HopeHqDemo />)} />
             <Route path="/design/demo/green-room" element={wait(<GreenRoomDemo />)} />
             <Route path="/design/demo/kleos" element={wait(<KleosDemo />)} />
+            <Route path="/design/demo/tasty-fingers" element={wait(<TastyFingersDemo />)} />
             <Route path="/design/court-3d/floor" element={wait(<Court3D variant="floor" />)} />
             <Route path="/design/court-3d/gym" element={wait(<Court3D variant="gym" />)} />
             <Route path="/design/arena" element={wait(<Arena />)} />
