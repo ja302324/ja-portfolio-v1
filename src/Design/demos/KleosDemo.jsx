@@ -27,6 +27,10 @@ const SAMPLE_BOARD = {
         heading: { font: 'Bebas Neue', style: 'Condensed Bold', rationale: 'Reads from across a gym and carries headlines with confidence.' },
         body: { font: 'DM Sans', style: 'Regular 16/24', rationale: 'Friendly and clear at small sizes on phones.' },
     },
+    pinterest_suggestions: [
+        { label: 'Community basketball branding', url: 'https://www.pinterest.com/search/pins/?q=community%20basketball%20branding', reason: 'Sample search: how local programs show pride without looking corporate.' },
+        { label: 'Warm orange sports posters', url: 'https://www.pinterest.com/search/pins/?q=orange%20sports%20poster%20design', reason: 'Sample search: bold type and warm colour on game day graphics.' },
+    ],
 };
 const generateDesignBrief = () => new Promise(res => setTimeout(() => res(SAMPLE_BOARD), 1600));
 

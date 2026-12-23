@@ -20,10 +20,10 @@ export const designs = [
 
 // Screens of his software. No screenshot yet: each slot says so plainly.
 export const screens = [
-    { id: "hope-hq", name: "HOPE HQ", note: "Team workspace for The HOPE Project", demo: "/design/demo/hope-hq" },
-    { id: "green-room", name: "Green Room", note: "Player tracking for national team staffs", demo: "/design/demo/green-room" },
+    { id: "hope-hq", name: "HOPE HQ", note: "Team workspace for The HOPE Project", demo: "/design/demo/hope-hq", src: "/design/screens/hope-hq.jpg" },
+    { id: "green-room", name: "Green Room", note: "Player tracking for national team staffs", demo: "/design/demo/green-room", src: "/design/screens/green-room.jpg" },
     { id: "tasty-fingers", name: "Tasty Fingers ordering", note: "Online ordering and staff dashboard" },
-    { id: "kleos", name: "Kleos", note: "AI design companion", demo: "/design/demo/kleos" },
+    { id: "kleos", name: "Kleos", note: "AI design companion", demo: "/design/demo/kleos", src: "/design/screens/kleos.jpg" },
 ]
 
 export const menu = [

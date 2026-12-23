@@ -6,7 +6,7 @@
   font-style: normal;
   font-display: swap;
 }
-.kl-demo { background: #05020f; color: #9ca3af; font: 16px/145% system-ui, 'Segoe UI', Roboto, sans-serif; letter-spacing: 0.18px; }
+.kl-demo { height: 100dvh; overflow: hidden; background: #05020f; color: #9ca3af; font: 16px/145% system-ui, 'Segoe UI', Roboto, sans-serif; letter-spacing: 0.18px; }
 .kl-demo h2, .kl-demo h3, .kl-demo p { margin: 0; }
 .kl-demo .demo-ribbon { z-index: 30; }
 

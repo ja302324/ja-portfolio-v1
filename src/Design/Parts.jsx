@@ -12,7 +12,8 @@ export function Screen({ screen, className = "" }) {
                 <span>{screen.name}</span>
             </div>
             {screen.demo ? (
-                <Link to={screen.demo} className="ds-screen-demo">
+                <Link to={screen.demo} className={`ds-screen-demo${screen.src ? " ds-screen-demo--shot" : ""}`}>
+                    {screen.src && <img src={screen.src} alt={`${screen.name} demo, made up data`} loading="lazy" />}
                     <strong>{screen.name}</strong>
                     <span>{screen.note}</span>
                     <em>Try the live demo</em>

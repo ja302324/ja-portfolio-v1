@@ -31,7 +31,7 @@ function Wall() {
 
 const doors = [
     { id: "creative", num: "01", name: "Creative", line: "Three years of Nigeria Basketball graphics, video and brand work.", to: "/design/creative", image: "/design/picks/u19-thank-you.jpg" },
-    { id: "software", num: "02", name: "Software", line: "HOPE HQ, Green Room, Tasty Fingers ordering and Kleos.", to: "/design/software" },
+    { id: "software", num: "02", name: "Software", line: "HOPE HQ, Green Room, Tasty Fingers ordering and Kleos.", to: "/design/software", image: "/design/screens/software-card.jpg" },
     { id: "hope", num: "03", name: "The HOPE Project", line: "A basketball talent development project, starting in Nigeria.", to: "/design/hope", image: "/design/hope-merch.jpg" },
 ]
 
@@ -92,14 +92,6 @@ export default function DesignHome() {
                         >
                             <Link to={door.to} onClick={onDoorTap(door.id)}>
                                 {door.image && <img className="hm-door-img" src={door.image} alt="" loading="lazy" />}
-                                {door.id === "software" && (
-                                    <pre className="hm-door-code" aria-hidden="true">{[
-                                        "$ open hope-hq         next.js",
-                                        "$ open green-room      typescript",
-                                        "$ open tasty-fingers   stripe",
-                                        "$ open kleos           fastapi",
-                                    ].join("\n")}</pre>
-                                )}
                                 <span className="hm-door-num">{door.num}</span>
                                 <span className="hm-door-text">
                                     <span className="hm-door-name">{door.name}</span>
