@@ -241,7 +241,7 @@ export default function GreenRoomDemo() {
     return (
         <div className="demo-wrap demo-wrap--light">
             <div className="demo-ribbon">
-                <Link to="/design/software">Back to Software</Link>
+                <Link to="/software">Back to Software</Link>
                 <span>Green Room demo. Same look as the real app, made up players and stats. Nothing here saves.</span>
             </div>
             <div className="gr">

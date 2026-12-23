@@ -4,14 +4,14 @@ import { AnimatePresence, motion } from "motion/react"
 import { socials } from "./data"
 
 const pages = [
-    ["Court", "/design"],
-    ["Home", "/design/home"],
-    ["Creative", "/design/creative"],
-    ["Software", "/design/software"],
-    ["The HOPE Project", "/design/hope"],
+    ["Court", "/"],
+    ["Home", "/home"],
+    ["Creative", "/creative"],
+    ["Software", "/software"],
+    ["The HOPE Project", "/hope"],
 ]
 const sections = [
-    ["About", "/design/home#about"],
+    ["About", "/home#about"],
     ["Contact", "#contact"],
 ]
 
@@ -29,7 +29,7 @@ export default function FloatMenu() {
     return (
         <div className={`fm${open ? " is-open" : ""}`}>
             <div className="fm-bar">
-                <Link to="/design" className="fm-logo" aria-label="Jesse Adamu, back to the court">
+                <Link to="/" className="fm-logo" aria-label="Jesse Adamu, back to the court">
                     <img src="/design/signature.png" alt="Jesse Adamu" />
                 </Link>
                 <button type="button" className="fm-toggle" aria-expanded={open} onClick={() => setOpen(o => !o)}>
@@ -55,7 +55,7 @@ export default function FloatMenu() {
                         ))}
                         <p className="fm-label">On this site</p>
                         {sections.map(([label, target]) => {
-                            const to = target === "#contact" && pathname === "/design" ? "/design/home#contact" : target
+                            const to = target === "#contact" && pathname === "/" ? "/home#contact" : target
                             return to.startsWith("#")
                                 ? <a key={to} href={to} className="fm-link">{label}</a>
                                 : <Link key={to} to={to} className="fm-link">{label}</Link>

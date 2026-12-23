@@ -515,7 +515,7 @@ export default function KleosDemo() {
     return (
         <div className="demo-wrap kl-demo">
         <div className="demo-ribbon">
-            <Link to="/design/software">Back to Software</Link>
+            <Link to="/software">Back to Software</Link>
             <span>Kleos demo. Same look as the real app, a made up brief and sample results. Nothing here saves.</span>
         </div>
         <div style={{ display: 'flex', width: '100%', height: 'calc(100dvh - 40px)', overflow: 'hidden', position: 'relative' }}>

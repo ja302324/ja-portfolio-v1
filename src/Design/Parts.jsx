@@ -44,11 +44,11 @@ function SocialIcon({ label }) {
 }
 
 const pageLinks = [
-    ["Court", "/design"],
-    ["Home", "/design/home"],
-    ["Creative", "/design/creative"],
-    ["Software", "/design/software"],
-    ["The HOPE Project", "/design/hope"],
+    ["Court", "/"],
+    ["Home", "/home"],
+    ["Creative", "/creative"],
+    ["Software", "/software"],
+    ["The HOPE Project", "/hope"],
 ]
 
 export function Footer() {
@@ -88,7 +88,7 @@ export function Footer() {
             </section>
             <section className="ft-base">
                 <div className="ft-base-top">
-                    <Link to="/design" className="ft-logo"><img src="/design/signature.png" alt="Jesse Adamu" /></Link>
+                    <Link to="/" className="ft-logo"><img src="/design/signature.png" alt="Jesse Adamu" /></Link>
                     <nav className="ft-pages" aria-label="Pages">
                         {pageLinks.map(([label, to], i) => (
                             <Link key={to} to={to} className={i < 2 ? "is-boxed" : ""}>{label}</Link>

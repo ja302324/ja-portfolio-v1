@@ -20,17 +20,17 @@ export const designs = [
 
 // Screens of his software. No screenshot yet: each slot says so plainly.
 export const screens = [
-    { id: "hope-hq", name: "HOPE HQ", note: "Team workspace for The HOPE Project", demo: "/design/demo/hope-hq", src: "/design/screens/hope-hq.jpg" },
-    { id: "green-room", name: "Green Room", note: "Player tracking for national team staffs", demo: "/design/demo/green-room", src: "/design/screens/green-room.jpg" },
-    { id: "tasty-fingers", name: "Tasty Fingers ordering", note: "Online ordering and staff dashboard", demo: "/design/demo/tasty-fingers", src: "/design/screens/tasty-fingers.jpg" },
-    { id: "kleos", name: "Kleos", note: "AI design companion", demo: "/design/demo/kleos", src: "/design/screens/kleos.jpg" },
+    { id: "hope-hq", name: "HOPE HQ", note: "Team workspace for The HOPE Project", demo: "/demo/hope-hq", src: "/design/screens/hope-hq.jpg" },
+    { id: "green-room", name: "Green Room", note: "Player tracking for national team staffs", demo: "/demo/green-room", src: "/design/screens/green-room.jpg" },
+    { id: "tasty-fingers", name: "Tasty Fingers ordering", note: "Online ordering and staff dashboard", demo: "/demo/tasty-fingers", src: "/design/screens/tasty-fingers.jpg" },
+    { id: "kleos", name: "Kleos", note: "AI design companion", demo: "/demo/kleos", src: "/design/screens/kleos.jpg" },
 ]
 
 export const menu = [
-    { id: "home", label: "Home", to: "/design/home" },
-    { id: "creative", label: "Creative", to: "/design/creative" },
-    { id: "software", label: "Software", to: "/design/software" },
-    { id: "hope", label: "The HOPE Project", to: "/design/hope" },
-    { id: "about", label: "About", to: "/design/home#about" },
-    { id: "contact", label: "Contact", to: "/design/home#contact" },
+    { id: "home", label: "Home", to: "/home" },
+    { id: "creative", label: "Creative", to: "/creative" },
+    { id: "software", label: "Software", to: "/software" },
+    { id: "hope", label: "The HOPE Project", to: "/hope" },
+    { id: "about", label: "About", to: "/home#about" },
+    { id: "contact", label: "Contact", to: "/home#contact" },
 ]

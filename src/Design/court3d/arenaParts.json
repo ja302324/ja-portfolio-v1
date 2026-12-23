@@ -113,42 +113,42 @@
       {
         "id": "software",
         "label": "Software",
-        "to": "/design/software",
+        "to": "/software",
         "side": "far",
         "half": -1
       },
       {
         "id": "hope",
         "label": "The HOPE Project",
-        "to": "/design/hope",
+        "to": "/hope",
         "side": "far",
         "half": 1
       },
       {
         "id": "home",
         "label": "Home",
-        "to": "/design/home",
+        "to": "/home",
         "side": "near",
         "half": -1
       },
       {
         "id": "creative",
         "label": "Creative",
-        "to": "/design/creative",
+        "to": "/creative",
         "side": "near",
         "half": 1
       },
       {
         "id": "about",
         "label": "About",
-        "to": "/design/home#about",
+        "to": "/home#about",
         "side": "left",
         "half": 0
       },
       {
         "id": "contact",
         "label": "Contact",
-        "to": "/design/home#contact",
+        "to": "/home#contact",
         "side": "right",
         "half": 0
       }

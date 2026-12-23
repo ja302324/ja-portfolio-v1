@@ -17,7 +17,7 @@ export default function Project() {
         window.addEventListener("keydown", onKey)
         return () => window.removeEventListener("keydown", onKey)
     }, [])
-    if (index < 0) return <Navigate to="/design/creative" replace />
+    if (index < 0) return <Navigate to="/creative" replace />
     const event = events[index]
 
     return (
@@ -25,7 +25,7 @@ export default function Project() {
             <div className="ds pj" id="top">
 
                 <section className="bh-head">
-                    <Link to="/design/creative" className="pj-back">All projects</Link>
+                    <Link to="/creative" className="pj-back">All projects</Link>
                     <h1 className="bh-title">{event.title.join(" ")}</h1>
                     <div className="bh-owner">
                         <img src="/design/portrait.jpg" alt="" />
@@ -69,7 +69,7 @@ export default function Project() {
                     </div>
                     <div className="be-grid">
                         {[1, 2, 3, 4].map(k => events[(index + k) % events.length]).map(ev => (
-                            <Link key={ev.id} to={`/design/creative/${ev.id}`} className="be-card">
+                            <Link key={ev.id} to={`/creative/${ev.id}`} className="be-card">
                                 <span className="be-cover"><img src={coverOf(ev)} alt="" loading="lazy" /><span className="be-hover">{ev.title.join(" ")}</span></span>
                                 <span className="be-title">{ev.title.join(" ")}</span>
                                 <span className="be-owner">Jesse Adamu</span>

@@ -190,12 +190,12 @@ export default function TastyFingersDemo() {
     return (
         <div className="demo-wrap demo-wrap--light">
             <div className="demo-ribbon">
-                <Link to="/design/software">Back to Software</Link>
+                <Link to="/software">Back to Software</Link>
                 <span>Tasty Fingers demo. Same look as the real ordering site, a sample menu and prices. Nothing is ordered or charged.</span>
             </div>
             <div className="tf">
                 <header className="tf-top">
-                    <Link to="/design/software" className="tf-top-back" aria-label="Back to Software">←</Link>
+                    <Link to="/software" className="tf-top-back" aria-label="Back to Software">←</Link>
                     <span className="tf-logo"><img src={LOGO} alt="Tasty Fingers" onError={(e) => { e.currentTarget.replaceWith(Object.assign(document.createElement("b"), { textContent: "TF" })) }} /></span>
                     <span className="tf-top-title">Order online</span>
                     <button className="tf-bagpill" onClick={() => setBagOpen(true)} aria-label={`Bag, ${count} items`}>

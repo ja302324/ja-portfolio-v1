@@ -282,7 +282,7 @@ export default function HopeHqDemo() {
     return (
         <div className="demo-wrap">
             <div className="demo-ribbon">
-                <Link to="/design/software">Back to Software</Link>
+                <Link to="/software">Back to Software</Link>
                 <span>HOPE HQ demo. Same look as the real app, made up names and data. Nothing here saves.</span>
             </div>
             <div className="hq">
