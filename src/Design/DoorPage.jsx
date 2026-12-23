@@ -111,7 +111,6 @@ function CreativeWork() {
                     </motion.figure>
                 ))}
             </div>
-            <Link className="ds-btn ds-btn--solid cr-all" to="/portfolio">See the full portfolio</Link>
         </section>
     )
 }
