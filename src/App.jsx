@@ -12,6 +12,8 @@ const DesignEntry = lazy(() => import("./Design/Entry"))
 const DesignHome = lazy(() => import("./Design/Home"))
 const DoorPage = lazy(() => import("./Design/DoorPage"))
 const Project = lazy(() => import("./Design/Project"))
+const HopeHqDemo = lazy(() => import("./Design/demos/HopeHqDemo"))
+const GreenRoomDemo = lazy(() => import("./Design/demos/GreenRoomDemo"))
 
 const wait = (el) => <Suspense fallback={<div className="ds" />}>{el}</Suspense>
 
@@ -30,6 +32,8 @@ const App = () => {
             <Route path="/design/software" element={wait(<DoorPage kind="software" />)} />
             <Route path="/design/creative" element={wait(<DoorPage kind="creative" />)} />
             <Route path="/design/creative/:id" element={wait(<Project />)} />
+            <Route path="/design/demo/hope-hq" element={wait(<HopeHqDemo />)} />
+            <Route path="/design/demo/green-room" element={wait(<GreenRoomDemo />)} />
             <Route path="/design/hope" element={wait(<DoorPage kind="hope" />)} />
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

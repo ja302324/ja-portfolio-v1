@@ -62,11 +62,17 @@ export default function CourtFloor({ half = false }) {
                     <circle cx="470" cy="250" r="60" className="cf-paint" />
                     <circle cx="470" cy="250" r="60" className="cf-line" />
                     <circle cx="470" cy="250" r="20" className="cf-line" />
-                    <text x="470" y="262" textAnchor="middle" className="cf-mark">JA</text>
+                    <image href="/design/signature.png" x="380" y="204" width="180" height="92" className="cf-sig" />
                 </g>
             )}
-            {half && <path d="M470 190 A60 60 0 0 0 470 310" className="cf-line" />}
+            {half && (
+                <g>
+                    <path d="M470 190 A60 60 0 0 0 470 310" className="cf-paint" />
+                    <path d="M470 190 A60 60 0 0 0 470 310" className="cf-line" />
+                </g>
+            )}
             </g>
+            {half && <image href="/design/signature.png" x="180" y="398" width="140" height="72" className="cf-sig" />}
         </svg>
     )
 }

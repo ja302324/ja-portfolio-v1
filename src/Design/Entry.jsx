@@ -9,12 +9,12 @@ import "../css/design.css"
 
 // Spots on the court, in percent of the floor. Full court on wide screens, half court on phones.
 const wide = {
-    home: [50, 50], creative: [19, 50], software: [31, 17],
+    home: [50, 24], creative: [19, 50], software: [31, 17],
     hope: [81, 50], about: [69, 17], contact: [69, 84], rest: [38, 72],
 }
 const narrow = {
-    creative: [25, 20], software: [75, 20], home: [50, 44],
-    hope: [25, 66], about: [75, 66], contact: [50, 88], rest: [36, 54],
+    creative: [22, 18], software: [78, 18], home: [50, 36],
+    hope: [24, 56], about: [76, 56], contact: [50, 72], rest: [36, 46],
 }
 
 function useNarrow() {
