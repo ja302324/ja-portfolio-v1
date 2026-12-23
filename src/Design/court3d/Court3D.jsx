@@ -25,11 +25,12 @@ const SPOTS = {
 }
 
 export function woodCanvas(sig, opts = {}) {
-    const w = opts.width || 2048, h = Math.round(w * W / L)
+    const CL = opts.courtLength || L, CW = opts.courtWidth || W
+    const w = opts.width || 2048, h = Math.round(w * CW / CL)
     const c = document.createElement("canvas")
     c.width = w; c.height = h
     const g = c.getContext("2d")
-    const s = w / L
+    const s = w / CL
     // maple planks
     g.fillStyle = "#d7ae74"; g.fillRect(0, 0, w, h)
     const plank = Math.max(8, Math.round(s * 0.18))
