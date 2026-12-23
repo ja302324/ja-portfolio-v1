@@ -54,11 +54,12 @@ export default function FloatMenu() {
                             </Link>
                         ))}
                         <p className="fm-label">On this site</p>
-                        {sections.map(([label, to]) => (
-                            to.startsWith("#")
+                        {sections.map(([label, target]) => {
+                            const to = target === "#contact" && pathname === "/design" ? "/design/home#contact" : target
+                            return to.startsWith("#")
                                 ? <a key={to} href={to} className="fm-link">{label}</a>
                                 : <Link key={to} to={to} className="fm-link">{label}</Link>
-                        ))}
+                        })}
                         <div className="fm-socials">
                             {socials.map(s => <a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}</a>)}
                         </div>
