@@ -259,7 +259,7 @@ export default function Arena() {
         scene.fog = new THREE.Fog("#0c0d10", 40, 90)
         const pmrem = new THREE.PMREMGenerator(renderer)
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
-        scene.environmentIntensity = 0.55
+        scene.environmentIntensity = 0.4
 
         const start = narrow ? CAM.startOnPhones : CAM.start
         const camera = new THREE.PerspectiveCamera(narrow ? CAM.fovOnPhones : CAM.fov, 1, 0.1, 200)
@@ -566,10 +566,9 @@ export default function Arena() {
             ...courtLights.map(([x, z]) => [x, hy, z, HS.court, hh, HS.court]),
             ...standLights.map(([x, z]) => [x, hy, z, HS.stands, hh, HS.stands]),
         ], housingMat)
-        boxes([
-            ...courtLights.map(([x, z]) => [x, HS.bottom - 0.01, z, HS.court - 0.06, 0.02, HS.court - 0.06]),
-            ...standLights.map(([x, z]) => [x, HS.bottom - 0.01, z, HS.stands - 0.06, 0.02, HS.stands - 0.06]),
-        ], glowing(LI.lens, 4))
+        // the lights over the stands glow far less than those over the court
+        boxes(courtLights.map(([x, z]) => [x, HS.bottom - 0.01, z, HS.court - 0.06, 0.02, HS.court - 0.06]), glowing(LI.lens, LI.courtGlow))
+        boxes(standLights.map(([x, z]) => [x, HS.bottom - 0.01, z, HS.stands - 0.06, 0.02, HS.stands - 0.06]), glowing(LI.lens, LI.standsGlow))
         boxes([...courtLights, ...standLights].map(([x, z]) => [x, (HS.top + BRG.at) / 2, z, 0.04, BRG.at - HS.top, 0.04]), darkMetal)
 
         // the marks on the floor arrive once their images load

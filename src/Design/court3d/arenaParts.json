@@ -312,7 +312,9 @@
         ],
         "pitch": 5,
         "x": 25
-      }
+      },
+      "courtGlow": 3,
+      "standsGlow": 0.6
     }
   },
   "walls": {
