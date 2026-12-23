@@ -1,7 +1,7 @@
 {
   "about": "Parts list for the arena entrance, taken from the five models Jesse approved in 3D Builds (FIBA hoop unit, FIBA court, Arena stands, Arena jumbotron, Arena roof and lights). All sizes are in metres. The origin is centre court on the floor; x runs along the court's length, z across it (the 3D Builds y axis, flipped), y is up. Arena.jsx builds the scene from this file; the hoop is loaded from public/design/models/arena-hoop.glb.",
   "floor": {
-    "what": "Honey blonde maple boards over the court and the run off, with the painted court, Jesse's signature, the HOPE logo and the NBBF badge",
+    "what": "Honey blonde maple boards over the court and the run off, with darker stained keys, black lines, Jesse's signature, the HOPE logo and the NBBF badge. Only the NBBF badge is green.",
     "length": 35,
     "width": 24,
     "board": {
@@ -17,10 +17,10 @@
     "seam": "#d6b783",
     "lines": "#141517",
     "lineWidth": 0.05,
-    "paint": "#0f5a3a",
+    "paint": "#c99a5f",
     "signature": {
       "width": 9,
-      "fill": "#0f5a3a",
+      "fill": "#141517",
       "outline": "#ff5a1f",
       "outlineWidth": 0.06
     },
@@ -30,7 +30,7 @@
         -4.182,
         4.9
       ],
-      "colour": "#0f5a3a"
+      "colour": "#141517"
     },
     "nbbf": {
       "width": 2.2,

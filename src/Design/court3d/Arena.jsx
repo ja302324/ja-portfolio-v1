@@ -51,7 +51,7 @@ function tint(img, colour) {
 }
 
 // the whole floor: maple boards end to end in rows, each row stepped a third of a board,
-// the painted court in dark lines with green keys, and the three marks on the floor
+// the painted court in dark lines with stained keys, and the three marks on the floor
 export function floorCanvas({ sig, logo, nbbf } = {}, width = 4096) {
     const s = width / F.length
     const w = width, h = Math.round(F.width * s)
@@ -80,7 +80,7 @@ export function floorCanvas({ sig, logo, nbbf } = {}, width = 4096) {
     }
     g.globalAlpha = 1
 
-    // green keys, inside the lines
+    // stained keys, inside the lines
     g.fillStyle = F.paint
     for (const k of [-1, 1]) g.fillRect(px(k * 11.125 - 2.875), pz(-2.4), 5.75 * s, 4.8 * s)
 
