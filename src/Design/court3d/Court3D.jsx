@@ -4,6 +4,7 @@ import * as THREE from "three"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 import { menu } from "../data"
 import FloatMenu from "../FloatMenu"
+import "../../css/design.css"
 import "./court3d.css"
 
 // Concepts for the entry court in real 3D. Everything here is drawn in code,
