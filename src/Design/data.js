@@ -22,7 +22,7 @@ export const designs = [
 export const screens = [
     { id: "hope-hq", name: "HOPE HQ", note: "Team workspace for The HOPE Project", demo: "/design/demo/hope-hq", src: "/design/screens/hope-hq.jpg" },
     { id: "green-room", name: "Green Room", note: "Player tracking for national team staffs", demo: "/design/demo/green-room", src: "/design/screens/green-room.jpg" },
-    { id: "tasty-fingers", name: "Tasty Fingers ordering", note: "Online ordering and staff dashboard", demo: "/design/demo/tasty-fingers" },
+    { id: "tasty-fingers", name: "Tasty Fingers ordering", note: "Online ordering and staff dashboard", demo: "/design/demo/tasty-fingers", src: "/design/screens/tasty-fingers.jpg" },
     { id: "kleos", name: "Kleos", note: "AI design companion", demo: "/design/demo/kleos", src: "/design/screens/kleos.jpg" },
 ]
 
