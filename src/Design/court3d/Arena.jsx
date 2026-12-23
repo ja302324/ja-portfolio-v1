@@ -11,7 +11,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js"
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js"
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
-import { ballCanvas, loadImage, hasWebGL } from "./Court3D"
+import { loadImage, hasWebGL } from "./Court3D"
 import P from "./arenaParts.json"
 import FloatMenu from "../FloatMenu"
 import "../../css/design.css"
@@ -27,7 +27,7 @@ const rowTop = (r) => S.firstRow + r * S.rise
 const ON = "#ff5a1f"
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
-// each menu block: where its seats are, where its name sits and where the ball waits
+// each menu block and where its name sits
 const SECTIONS = S.sections.map(s => {
     const mid = Math.floor(S.rows / 2)
     const y = rowTop(mid) + 1.6
@@ -572,19 +572,6 @@ export default function Arena() {
         ], glowing(LI.lens, 4))
         boxes([...courtLights, ...standLights].map(([x, z]) => [x, (HS.top + BRG.at) / 2, z, 0.04, BRG.at - HS.top, 0.04]), darkMetal)
 
-        // ---------- ball ----------
-        const BA = P.ball
-        const BR2 = BA.displayRadius
-        const ballTex = new THREE.CanvasTexture(ballCanvas())
-        ballTex.colorSpace = THREE.SRGBColorSpace
-        const ball = new THREE.Mesh(
-            new THREE.SphereGeometry(BR2, 48, 32),
-            new THREE.MeshPhysicalMaterial({ map: ballTex, bumpMap: ballTex, bumpScale: 0.4, roughness: 0.72, sheen: 0.5, sheenColor: new THREE.Color("#ffb08a") })
-        )
-        ball.castShadow = true
-        scene.add(ball)
-        const pos = new THREE.Vector3(BA.rest[0], 0, BA.rest[1])
-
         // the marks on the floor arrive once their images load
         Promise.all([loadImage("/design/signature.png"), loadImage("/design/hope-logo.svg"), loadImage("/design/nbbf.png")]).then(([sig, logo, nbbf]) => {
             if (disposed) return
@@ -707,15 +694,6 @@ export default function Arena() {
                 mat.emissive.copy(on ? onColor : black)
                 mat.emissiveIntensity = on ? 0.55 : 0
             }
-            const s = SECTIONS.find(x => x.id === id)
-            const goal = v.set(...(s ? [s.ball[0], 0, s.ball[1]] : [BA.rest[0], 0, BA.rest[1]]))
-            pos.lerp(goal, 1 - Math.exp(-dt * 4))
-            const ph = (t % BA.bouncePeriod) / BA.bouncePeriod
-            const hgt = BA.bounceHeight * 4 * ph * (1 - ph)
-            const sq = ph < 0.06 || ph > 0.94 ? 0.86 : 1
-            ball.position.set(pos.x, floorY + BR2 * sq + hgt, pos.z)
-            ball.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq))
-            ball.rotation.x += dt * 2.4
 
             composer.render()
 
