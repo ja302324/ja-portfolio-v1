@@ -66,7 +66,7 @@ export default function CaseStudy() {
             <div className="case-kicker">Featured case study</div>
 
             <div className="case-section-head">
-                <span className="case-section-num">02</span>
+                <span className="case-section-num">03</span>
                 <h2>Summer 2026<br /><em>Nigeria Basketball</em></h2>
                 <p className="case-section-intro">
                     A national-team content run spanning game-day graphics, player features, tournament visuals and social media strategy.
@@ -111,7 +111,6 @@ export default function CaseStudy() {
                 {caseStudyPieces.map(piece => <Piece piece={piece} onOpen={lightbox.open} key={piece.title} />)}
             </div>
 
-            <p className="case-template-note">Case study template: reuse this Brief / Work / Result structure for each tournament.</p>
 
             <Lightbox piece={lightbox.active} onClose={lightbox.close} />
         </section>

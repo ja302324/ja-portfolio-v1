@@ -21,7 +21,7 @@ export default function NigeriaBasketballPreview() {
             </div>
 
             <div className="graphics-section-head">
-                <span className="graphics-section-num">03</span>
+                <span className="graphics-section-num">04</span>
                 <h2>Nigeria <em>Basketball</em></h2>
                 <p className="graphics-section-intro">
                     Created and edited 150+ graphics and videos across two major international tournaments and three qualifying tournaments.

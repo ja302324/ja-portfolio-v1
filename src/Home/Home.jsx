@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import Header from "./Header";
 import Work from "./work";
+import Engineering from "./Engineering";
 import CaseStudy from "./CaseStudy";
 import NigeriaBasketballPreview from "./NigeriaBasketballPreview";
 import About from "./About";
@@ -77,7 +78,7 @@ const Home = () => {
                             <span style={{ display: "block", width: "28px", height: "2px", background: "var(--accent)", flexShrink: 0 }} />
                             <span style={{
                                 fontFamily: "var(--font-body)",
-                                fontSize: "8px",
+                                fontSize: "11px",
                                 fontWeight: 700,
                                 letterSpacing: "0.18em",
                                 textTransform: "uppercase",
@@ -86,7 +87,7 @@ const Home = () => {
                             }}>Founder · Developer · Designer</span>
                         </div>
 
-                        {/* Stacked name — tight, no gap */}
+                        {/* Stacked name, tight, no gap */}
                         <div style={{ display: "flex", flexDirection: "column" }}>
                             <span style={{
                                 fontFamily: "var(--font-script)",
@@ -143,7 +144,7 @@ const Home = () => {
                             letterSpacing: "0.18em",
                             textTransform: "uppercase",
                             color: "var(--muted)",
-                        }}>— AJS</p>
+                        }}>AJS</p>
                     </div>
                 </div>
             </section>
@@ -163,6 +164,10 @@ const Home = () => {
 
             <section style={{ position: "relative", zIndex: 2 }}>
                 <Work />
+            </section>
+
+            <section style={{ position: "relative", zIndex: 2 }}>
+                <Engineering />
             </section>
 
             <section style={{ position: "relative", zIndex: 2 }}>

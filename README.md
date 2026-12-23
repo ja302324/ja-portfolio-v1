@@ -1,17 +1,17 @@
 # Jesse Adamu Portfolio
 
-Personal portfolio of Jesse Adamu — graphic, product & web designer. Built with React, Vite, and GSAP. Features sport graphics, branding, and digital design work.
+Personal portfolio of Jesse Adamu, developer and designer, live at [jesseadamu.com](https://jesseadamu.com). Built with React and Vite. It shows his software projects, sport graphics, branding and digital design work.
 
 ## Overview
 
-The site is structured around four core sections:
+The home page runs top to bottom:
 
-- A visual hero with an animated image-grid (`GridMotion`) driven by GSAP
-- A horizontally scrolling selected work section with scroll-triggered animations
-- An about section introducing Jesse's design perspective and background
-- A contact section with direct links for outreach and collaboration
-
-Project pages are routed individually, starting with a filterable Sport Graphics gallery covering Player Features, Team Graphics, Gameday Designs, and Championship Art.
+- Hero with the full bleed photo, then the ticker and stats strip
+- 01 Selected work
+- 02 Software I build: engineering projects, from `src/data/engineering.js`
+- 03 Featured case study: Summer 2026 Nigeria Basketball
+- 04 Nigeria Basketball highlights, linking to the full archive at `/portfolio`
+- About and contact
 
 ## Tech Stack
 
@@ -53,39 +53,23 @@ npm run preview
 
 ```text
 src/
-  Home/
-    background/       # GridMotion GSAP component
-    Header.jsx
-    Home.jsx
-    About.jsx
-    work.jsx
-    contact.jsx
-  Projects/
-    SportGraphics.jsx # Filterable sport graphics gallery
-  data/
-    sportGraphics.js  # Project data — no image imports needed
+  Home/          # Home page sections (Header, Work, Engineering, CaseStudy, About, contact)
+  Portfolio/     # /portfolio page
+  components/    # Shared gallery and lightbox
+  data/          # Section content: engineering.js, portfolioWork.js
   css/
   assets/
 public/
-  images/
-    sport-graphics/
-      player-feature/
-      team-graphic/
-      gameday-design/
-      championship-art/
+  images/        # Gallery images served as is
+vercel.json      # Sends every route to index.html so /portfolio works on refresh
 ```
+
+Keep images under about 2400 px on the long side; large originals slow the site down.
 
 ## Design Direction
 
-This portfolio leans into cinematic visuals, bold graphic presentation, and motion as part of the storytelling. The goal is to present creative work in a way that feels intentional, immersive, and modern — blending creativity with strategy across branding, sport graphics, and digital experiences.
+This portfolio leans into cinematic visuals, bold graphic presentation, and motion as part of the storytelling. The goal is to present creative work in a way that feels intentional, immersive, and modern, blending creativity with strategy across branding, sport graphics, and digital experiences.
 
 ## Status
 
-Actively being built and refined before deployment.
-
-## Upcoming
-
-- Team Graphic, Gameday Design, and Championship Art galleries
-- Personal Graphics, Brand Design, and Campaign project pages
-- Contact form with live email integration
-- Public deployment with custom domain
+Live at jesseadamu.com. Pushes to `main` deploy to production on Vercel; other branches get a preview link.

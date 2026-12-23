@@ -29,7 +29,7 @@ export default function About() {
                         <motion.img
                             className="about-media-img"
                             src={FrontPortrait}
-                            alt="Founder portrait"
+                            alt="Portrait of Jesse Adamu"
                             style={{ y: imageY, scale: imageScale }}
                         />
                     </div>
@@ -37,7 +37,10 @@ export default function About() {
 
                 <article className="about-copy">
                     <p>
-                        I’m a graphic designer and visual storyteller creating cinematic, intentional design across branding, sports graphics, and digital experiences — blending creativity with strategy to build work that feels powerful and purposeful.
+                        I’m a graphic designer and visual storyteller creating cinematic, intentional design across branding, sports graphics, and digital experiences, blending creativity with strategy to build work that feels powerful and purposeful.
+                    </p>
+                    <p>
+                        I also build software. I earned a B.S. in Computer Science from Wilmington University in May 2026, and I build web apps end to end, from the database to the screen.
                     </p>
                 </article>
             </div>

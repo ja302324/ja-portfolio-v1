@@ -1,3 +1,4 @@
+import { Link, useLocation } from "react-router-dom"
 import "../css/contact.css"
 
 const socials = [
@@ -7,13 +8,17 @@ const socials = [
 ]
 
 const sitemap = [
-    { label: "Home", href: "#home-section" },
-    { label: "About", href: "#about-section" },
-    { label: "Portfolio", href: "#work-section" },
-    { label: "Contact", href: "#contact-section" },
+    { label: "Home", section: "home-section" },
+    { label: "Engineering", section: "engineering-section" },
+    { label: "Portfolio", route: "/portfolio" },
+    { label: "About", section: "about-section" },
+    { label: "Contact", section: "contact-section" },
 ]
 
 export default function Contact() {
+    const { pathname } = useLocation()
+    const sectionHref = id => pathname === "/" ? `#${id}` : `/#${id}`
+
     return (
         <section id="contact-section">
             <div className="contact-top">
@@ -27,9 +32,10 @@ export default function Contact() {
                 <div className="contact-col">
                     <span className="contact-col-label">Sitemap</span>
                     <nav className="contact-col-links">
-                        {sitemap.map(item => (
-                            <a key={item.label} href={item.href}>{item.label}</a>
-                        ))}
+                        {sitemap.map(item => item.route
+                            ? <Link key={item.label} to={item.route}>{item.label}</Link>
+                            : <a key={item.label} href={sectionHref(item.section)}>{item.label}</a>
+                        )}
                     </nav>
                 </div>
 
@@ -47,8 +53,8 @@ export default function Contact() {
 
             <div className="contact-bottom-bar">
                 <span className="contact-wordmark">Jesse Adamu</span>
-                <div className="contact-footer-note">© 2026 Jesse Adamu — All rights reserved.</div>
-                <a className="contact-back-top" href="#home-section">Back to top ↑︎</a>
+                <div className="contact-footer-note">© 2026 Jesse Adamu. All rights reserved.</div>
+                <a className="contact-back-top" href="#top">Back to top ↑︎</a>
             </div>
         </section>
     )
