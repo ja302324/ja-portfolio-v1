@@ -31,7 +31,8 @@ const App = () => {
             <Route path="/preview/doors" element={<Doors />} />
             <Route path="/preview/reel" element={<Reel />} />
             <Route path="/preview/court" element={<Suspense fallback={<div className="pv" />}><Court /></Suspense>} />
-            <Route path="/design" element={wait(<DesignEntry />)} />
+            <Route path="/design" element={wait(<Arena />)} />
+            <Route path="/design/court" element={wait(<DesignEntry />)} />
             <Route path="/design/home" element={wait(<DesignHome />)} />
             <Route path="/design/software" element={wait(<DoorPage kind="software" />)} />
             <Route path="/design/creative" element={wait(<DoorPage kind="creative" />)} />
