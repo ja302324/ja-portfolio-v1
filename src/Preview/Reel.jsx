@@ -3,7 +3,7 @@ import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useRedu
 import PreviewBar from "./PreviewBar"
 import "../css/preview.css"
 
-const frames = ["/preview/korea.jpg", "/preview/josh.jpg", "/preview/sparks.jpg", "/preview/mali.jpg", "/preview/france.jpg", "/preview/hero.jpg"]
+const frames = ["/preview/portrait.jpg", "/preview/korea.jpg", "/preview/josh.jpg", "/preview/sparks.jpg", "/preview/mali.jpg", "/preview/france.jpg"]
 
 const work = [
     { title: "Summer 2026", tag: "Nigeria Basketball, video", image: "/preview/ep1.jpg" },
@@ -61,11 +61,19 @@ function ReelHero() {
                     Jesse Adamu
                 </motion.h1>
                 <motion.p
+                    className="rl-title"
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, ease, delay: 0.6 }}
+                >
+                    Software engineer <span>and</span> creative.
+                </motion.p>
+                <motion.p
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 0.8, delay: 0.8 }}
+                    transition={{ duration: 0.8, delay: 0.9 }}
                 >
-                    Designer and developer. Nigeria Basketball, HOPE HQ and The HOPE Project.
+                    I build web apps like HOPE HQ and Green Room, design for Nigeria Basketball, and founded The HOPE Project.
                 </motion.p>
             </div>
             <span className="rl-cue" aria-hidden="true">Scroll</span>

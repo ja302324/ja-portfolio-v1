@@ -231,7 +231,8 @@ export default function Court() {
             <div className="ct-stage" ref={wrapRef}>
                 <div className="ct-copy">
                     <h1>Jesse Adamu</h1>
-                    <p>Designer, developer and founder of The HOPE Project. Tap the court to dribble.</p>
+                    <p className="ct-title">Software engineer <span>and</span> creative.</p>
+                    <p>I build web apps like HOPE HQ and Green Room, design for Nigeria Basketball, and founded The HOPE Project. Tap the court to dribble.</p>
                 </div>
                 {spots.map((spot, i) => (
                     <Link

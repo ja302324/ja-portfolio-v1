@@ -86,11 +86,31 @@ export default function Doors() {
                         transition={{ duration: 1.1, ease }}
                     >
                         <motion.img
-                            src="/preview/hero.jpg"
+                            className="dr-photo-img"
+                            src="/preview/portrait.jpg"
                             alt="Jesse Adamu"
                             initial={{ scale: 1.15 }}
                             animate={{ scale: 1 }}
                             transition={{ duration: 1.6, ease }}
+                        />
+                        <motion.div
+                            className="dr-chip dr-chip--code"
+                            initial={{ opacity: 0, y: 24 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, ease, delay: 1.1 }}
+                            aria-hidden="true"
+                        >
+                            <span>hope-hq</span>
+                            <code>next.js · vercel · ci</code>
+                            <em>Live for The HOPE Project team</em>
+                        </motion.div>
+                        <motion.img
+                            className="dr-chip dr-chip--art"
+                            src="/preview/korea.jpg"
+                            alt=""
+                            initial={{ opacity: 0, y: 24, rotate: 4 }}
+                            animate={{ opacity: 1, y: 0, rotate: -3 }}
+                            transition={{ duration: 0.8, ease, delay: 1.3 }}
                         />
                     </motion.div>
 
@@ -101,12 +121,20 @@ export default function Doors() {
                             <Letters text="ADAMU" className="dr-name-last" delay={0.45} />
                         </h1>
                         <motion.p
+                            className="dr-title"
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, ease, delay: 0.75 }}
+                        >
+                            Software engineer <span>and</span> creative.
+                        </motion.p>
+                        <motion.p
                             className="dr-line"
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.8, ease, delay: 0.9 }}
                         >
-                            I design for Nigeria Basketball, build software like HOPE HQ, and founded The HOPE Project.
+                            I build web apps like HOPE HQ and Green Room, design for Nigeria Basketball, and founded The HOPE Project.
                         </motion.p>
                     </div>
                 </section>
