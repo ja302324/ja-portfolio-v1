@@ -30,7 +30,7 @@ function Wall() {
 }
 
 const doors = [
-    { id: "creative", num: "01", name: "Creative", line: "Three years of Nigeria Basketball graphics, video and brand work.", to: "/design/creative", image: "/design/d3-champions.jpg" },
+    { id: "creative", num: "01", name: "Creative", line: "Three years of Nigeria Basketball graphics, video and brand work.", to: "/design/creative", image: "/design/picks/u19-thank-you.jpg" },
     { id: "software", num: "02", name: "Software", line: "HOPE HQ, Green Room, Tasty Fingers ordering and Kleos.", to: "/design/software" },
     { id: "hope", num: "03", name: "The HOPE Project", line: "A basketball talent development project, starting in Nigeria.", to: "/design/hope" },
 ]

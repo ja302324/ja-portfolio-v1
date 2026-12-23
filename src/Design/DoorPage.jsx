@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import { motion, MotionConfig } from "motion/react"
 import { designs, screens } from "./data"
+import { events } from "../data/portfolioWork"
 import { engineeringProjects } from "../data/engineering"
 import { Screen, Footer, ease } from "./Parts"
 import DesignBar from "./DesignBar"
@@ -89,27 +90,61 @@ function SoftwareWork() {
     )
 }
 
+// Behance feel: one cover per project, in the order the site already uses. Each opens into the project.
+export function coverOf(event) {
+    for (const cat of event.categories) {
+        const piece = cat.pieces.find(p => p.type !== "video" && p.image)
+        if (piece) return piece.image
+    }
+    return event.categories[0]?.pieces[0]?.image
+}
+
 function CreativeWork() {
     return (
         <section className="dp-work dp-work--creative">
             <div className="cr-head">
-                <p className="ds-eyebrow">My canvas</p>
-                <h2>Top five, then the rest.</h2>
+                <p className="ds-eyebrow">Picked by Jesse</p>
+                <h2>A few favorites.</h2>
             </div>
-            <div className="cr-grid">
+            <div className="cr-picks">
                 {designs.map((d, i) => (
                     <motion.figure
                         key={d.src}
-                        className={`cr-item${i < 5 ? " cr-item--top" : ""}`}
+                        className="cr-pick"
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.7, ease, delay: (i % 3) * 0.06 }}
+                        transition={{ duration: 0.7, ease, delay: (i % 4) * 0.06 }}
                     >
                         <img src={d.src} alt={d.title} loading="lazy" />
-                        <figcaption>{i < 5 && <span>No. {i + 1}</span>}{d.title}</figcaption>
+                        <figcaption>{d.title}</figcaption>
                     </motion.figure>
                 ))}
+            </div>
+
+            <div className="cr-head cr-head--projects">
+                <p className="ds-eyebrow">Projects</p>
+                <h2>All the work.</h2>
+            </div>
+            <div className="be-grid">
+                {events.map((event, i) => {
+                    const count = event.categories.reduce((n, c) => n + c.pieces.length, 0)
+                    return (
+                        <motion.div
+                            key={event.id}
+                            initial={{ opacity: 0, y: 24 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.6, ease, delay: (i % 4) * 0.05 }}
+                        >
+                            <Link to={`/design/creative/${event.id}`} className="be-card">
+                                <span className="be-cover"><img src={coverOf(event)} alt="" loading="lazy" /></span>
+                                <span className="be-title">{event.title.join(", ")}</span>
+                                <span className="be-meta">{count} pieces</span>
+                            </Link>
+                        </motion.div>
+                    )
+                })}
             </div>
         </section>
     )

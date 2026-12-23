@@ -6,20 +6,16 @@ export const socials = [
     { label: "Instagram", href: "https://www.instagram.com/jesse.adamu/" },
 ]
 
-// His own top five first (from "My canvas. Top 5 designs"), then the strongest of the rest.
+// Jesse's own picks (named on a call, Dec 23). Korea and the Bub poster are best matches, to confirm with him.
 export const designs = [
-    { src: "/design/d1-u19.jpg", title: "D'Tigress, 12th at the U19 World Cup" },
-    { src: "/design/d2-wakama.jpg", title: "Rena Wakama, back to back" },
-    { src: "/design/d3-champions.jpg", title: "AfroBasket 2025 champions" },
-    { src: "/design/d4-amy.jpg", title: "Amy Okonkwo" },
-    { src: "/design/d5-promise.jpg", title: "Promise Amukamara, Point God" },
-    { src: "/design/d6-ezike.jpg", title: "Nora Ezike" },
-    { src: "/design/d7-enabosi.jpg", title: "Nicole Enabosi" },
-    { src: "/design/d8-balogun.jpg", title: "Elizabeth Balogun" },
-    { src: "/design/d9-okogie.jpg", title: "Josh Okogie, he's back" },
-    { src: "/design/d10-ready.jpg", title: "We're ready, Berlin" },
-    { src: "/design/d11-bona.jpg", title: "Adem Bona" },
-    { src: "/design/d12-spotwood.jpg", title: "Zion Spotwood" },
+    { src: "/design/picks/u19-thank-you.jpg", title: "D'Tigress U19, thank you" },
+    { src: "/design/picks/amy-okonkwo.jpg", title: "Amy Okonkwo" },
+    { src: "/design/picks/adem-bona.jpg", title: "Adem Bona" },
+    { src: "/design/picks/korea-nigeria.jpg", title: "Korea vs Nigeria, Berlin" },
+    { src: "/design/picks/kemi-birthday.jpg", title: "Kemi, birthday" },
+    { src: "/design/picks/bub-birthday.jpg", title: "Jessica, birthday poster" },
+    { src: "/design/picks/divine-birthing.jpg", title: "Welcome to September, Nora Adamu Ministries" },
+    { src: "/design/picks/xe-jet.jpg", title: "XE Jet, promo flyer" },
 ]
 
 // Screens of his software. No screenshot yet: each slot says so plainly.
