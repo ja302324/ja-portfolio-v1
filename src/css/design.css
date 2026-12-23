@@ -478,8 +478,8 @@
 .ds-screen-demo:hover em { transform: translateY(-2px); }
 
 /* Video series in 9:16 */
-.pj-piece--video img { aspect-ratio: 9 / 16; object-position: 50% 50%; }
-.pj-player { width: min(88vw, calc(80dvh * 9 / 16)); aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: #000; }
+.pj-piece--video img { aspect-ratio: 16 / 9; object-position: 50% 50%; }
+.pj-player { width: min(92vw, 1280px, calc(80dvh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
 .pj-player iframe { width: 100%; height: 100%; border: 0; display: block; }
 
 /* ---------- Court v3: flat, floating, glossy ---------- */
@@ -636,7 +636,7 @@
 .bh-stack--video { grid-template-columns: repeat(auto-fit, minmax(220px, 300px)); justify-content: center; gap: 12px; }
 .bh-piece { position: relative; padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit; display: block; }
 .bh-piece img { width: 100%; height: auto; display: block; }
-.bh-piece--video img { aspect-ratio: 9 / 16; object-fit: cover; border-radius: 6px; }
+.bh-piece--video img { aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
 .bh-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; text-align: left; font-size: 13px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0)); opacity: 0; transition: opacity 0.3s; }
 .bh-piece:hover .bh-cap, .bh-piece:focus-visible .bh-cap { opacity: 1; }
 
