@@ -652,3 +652,14 @@
     .bh-cap { opacity: 1; }
     .be-grid { grid-template-columns: 1fr 1fr; gap: 20px 10px; }
 }
+.ct3-stage { padding: 88px 0 150px; box-sizing: border-box; }
+.ct3-plane { width: min(84vw, calc((100dvh - 270px) * 1.88)); }
+.ct3-plane--half { width: min(88vw, calc((100dvh - 300px) * 1.06)); }
+.ct3-gloss {
+    background:
+        linear-gradient(118deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 16%, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 56%, rgba(255, 255, 255, 0.22) 68%, rgba(255, 255, 255, 0.04) 74%, rgba(255, 255, 255, 0) 84%),
+        radial-gradient(ellipse at 28% 16%, rgba(255, 250, 235, 0.45), rgba(255, 250, 235, 0) 42%);
+    background-size: 200% 100%, 100% 100%;
+}
+.ct3-name { bottom: 34px; }
+.ct3-name h1 { font-size: clamp(40px, 5vw, 76px); }
