@@ -24,7 +24,7 @@ const SPOTS = {
     rest: [-3.2, 3.4],
 }
 
-function woodCanvas(sig) {
+export function woodCanvas(sig) {
     const w = 2048, h = Math.round(2048 * W / L)
     const c = document.createElement("canvas")
     c.width = w; c.height = h
@@ -89,7 +89,7 @@ function woodCanvas(sig) {
     return c
 }
 
-function ballCanvas() {
+export function ballCanvas() {
     const c = document.createElement("canvas")
     c.width = 1024; c.height = 512
     const g = c.getContext("2d")
@@ -104,7 +104,7 @@ function ballCanvas() {
     return c
 }
 
-function blobCanvas() {
+export function blobCanvas() {
     const c = document.createElement("canvas")
     c.width = c.height = 128
     const g = c.getContext("2d")
@@ -114,7 +114,7 @@ function blobCanvas() {
     return c
 }
 
-function loadImage(src) {
+export function loadImage(src) {
     return new Promise((res) => {
         const i = new Image()
         i.onload = () => res(i)
@@ -123,7 +123,7 @@ function loadImage(src) {
     })
 }
 
-function hasWebGL() {
+export function hasWebGL() {
     try {
         const c = document.createElement("canvas")
         return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl")))

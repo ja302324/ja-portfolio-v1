@@ -29,3 +29,10 @@
     .c3-still-jumbo { width: 70vw; }
     .c3-labels--still { padding-bottom: 18vh; }
 }
+.ar-canvas canvas { cursor: grab; touch-action: none; }
+.ar-canvas canvas:active { cursor: grabbing; }
+.ar-label { display: inline-grid; gap: 2px; text-align: center; transition: background 0.25s, color 0.25s, opacity 0.2s; }
+.ar-sec { font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.ar-label.is-on .ar-sec { color: #140a05; }
+.ar-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 4; margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(13, 12, 11, 0.8); border: 1px solid rgba(243, 239, 229, 0.18); font-size: 12px; color: var(--paper); pointer-events: none; }
+@media (max-width: 760px) { .ar-hint { bottom: auto; top: 84px; } .ar .c3-name { bottom: 16px; } }
