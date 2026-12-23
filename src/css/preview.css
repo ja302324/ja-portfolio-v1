@@ -609,3 +609,8 @@
 
 .rl-hero-copy .rl-title { max-width: none; font-size: clamp(36px, 5vw, 76px); line-height: 0.95; }
 .rl-frame { object-position: 50% 22%; }
+
+.dr-doors,
+.rl-swipe-track { scrollbar-width: none; }
+.dr-doors::-webkit-scrollbar,
+.rl-swipe-track::-webkit-scrollbar { display: none; }

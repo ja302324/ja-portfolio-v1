@@ -87,9 +87,9 @@ function drawFlat(wrap, labels) {
         const ctx = canvas.getContext("2d")
         ctx.fillStyle = "#0b0a09"
         ctx.fillRect(0, 0, canvas.width, canvas.height)
-        const scale = Math.min((w * 0.92) / COURT_W, (h * 0.62) / COURT_H)
+        const scale = Math.min((w * 0.92) / COURT_W, (h * 0.5) / COURT_H)
         const cw = COURT_W * scale, ch = COURT_H * scale
-        const ox = (w - cw) / 2, oy = h * 0.3
+        const ox = (w - cw) / 2, oy = h * 0.4
         ctx.save()
         ctx.scale(dpr, dpr)
         ctx.translate(ox, oy)
