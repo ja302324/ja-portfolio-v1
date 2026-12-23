@@ -1,182 +1,272 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import "./demos.css"
+import "./gr.css"
 
-// A look-only copy of Green Room. Every player, school and stat here is made up.
-// It talks to no database or API, and nothing you click is saved.
+// A look-only copy of Green Room, built on Green Room's own layout, colours, logo and menu.
+// Every player, school and stat here is made up. It talks to no database or API,
+// and nothing you click is saved.
 
 const players = [
-    { id: 1, name: "Ada Mbeki", pos: "G", school: "Lakeview State", yr: "Jr", ht: "5-9", ppg: 17.4, rpg: 4.1, apg: 5.6, ts: 58.2, form: "up" },
-    { id: 2, name: "Chioma Rhodes", pos: "F", school: "Harbor Tech", yr: "Sr", ht: "6-1", ppg: 14.9, rpg: 8.7, apg: 2.0, ts: 55.6, form: "up" },
-    { id: 3, name: "Kemi Larsen", pos: "C", school: "Ridgeway", yr: "So", ht: "6-4", ppg: 11.2, rpg: 9.9, apg: 1.1, ts: 61.3, form: "flat" },
-    { id: 4, name: "Bisi Navarro", pos: "G", school: "Westbrook", yr: "Fr", ht: "5-7", ppg: 9.8, rpg: 2.9, apg: 4.4, ts: 52.1, form: "up" },
-    { id: 5, name: "Nkem Holloway", pos: "F", school: "Pine Valley", yr: "Jr", ht: "6-0", ppg: 12.6, rpg: 6.3, apg: 2.7, ts: 54.8, form: "down" },
-    { id: 6, name: "Funmi Castillo", pos: "G", school: "Bayside", yr: "Sr", ht: "5-10", ppg: 15.1, rpg: 3.6, apg: 3.9, ts: 57.0, form: "flat" },
-    { id: 7, name: "Ife Gardner", pos: "C", school: "North Plains", yr: "Jr", ht: "6-3", ppg: 10.4, rpg: 10.6, apg: 0.9, ts: 59.4, form: "up" },
+    { id: 1, name: "Ada Mbeki", pos: "Guard", g: "G", school: "Lakeview State", league: "Summit League", cls: "Jr", ht: "5-9", ppg: 17.4, rpg: 4.1, apg: 5.6, ts: 58.2, move: ["up", 18] },
+    { id: 2, name: "Chioma Rhodes", pos: "Forward", g: "F", school: "Harbor Tech", league: "Coastal Conference", cls: "Sr", ht: "6-1", ppg: 14.9, rpg: 8.7, apg: 2.0, ts: 55.6, move: ["up", 14] },
+    { id: 3, name: "Kemi Larsen", pos: "Center", g: "C", school: "Ridgeway", league: "Plains Ten", cls: "So", ht: "6-4", ppg: 11.2, rpg: 9.9, apg: 1.1, ts: 61.3, move: ["up", 11] },
+    { id: 4, name: "Bisi Navarro", pos: "Guard", g: "G", school: "Westbrook", league: "Valley Conference", cls: "Fr", ht: "5-7", ppg: 9.8, rpg: 2.9, apg: 4.4, ts: 52.1, move: ["flat", 2] },
+    { id: 5, name: "Nkem Holloway", pos: "Forward", g: "F", school: "Pine Valley", league: "Plains Ten", cls: "Jr", ht: "6-0", ppg: 12.6, rpg: 6.3, apg: 2.7, ts: 54.8, move: ["down", -9] },
+    { id: 6, name: "Funmi Castillo", pos: "Guard", g: "G", school: "Bayside", league: "Coastal Conference", cls: "Sr", ht: "5-10", ppg: 15.1, rpg: 3.6, apg: 3.9, ts: 57.0, move: ["flat", 4] },
+    { id: 7, name: "Ife Gardner", pos: "Center", g: "C", school: "North Plains", league: "Summit League", cls: "Jr", ht: "6-3", ppg: 10.4, rpg: 10.6, apg: 0.9, ts: 59.4, move: ["up", 12] },
 ]
 const veterans = [
-    { id: "v1", name: "Veteran guard (sample)", pos: "G", ppg: 13.0, rpg: 3.5, apg: 5.0 },
-    { id: "v2", name: "Veteran forward (sample)", pos: "F", ppg: 12.0, rpg: 8.0, apg: 2.2 },
+    { id: "v1", name: "Veteran guard", note: "Sample national team guard, 31", g: "G", ppg: 13.0, rpg: 3.5, apg: 5.0 },
+    { id: "v2", name: "Veteran forward", note: "Sample national team forward, 30", g: "F", ppg: 12.0, rpg: 8.0, apg: 2.2 },
 ]
 const games = [
-    { home: "Lakeview State", away: "Ridgeway", hs: 71, as: 64, state: "Final", who: "Ada Mbeki, 22 pts" },
-    { home: "Harbor Tech", away: "Bayside", hs: 48, as: 45, state: "Q3 4:12", who: "Chioma Rhodes, 14 and 9" },
-    { home: "Pine Valley", away: "North Plains", hs: 0, as: 0, state: "7:00 PM", who: "Ife Gardner tonight" },
+    { away: "Ridgeway", home: "Lakeview State", as: 64, hs: 71, state: "Final", tv: "Conference stream", ids: [1, 3] },
+    { away: "Bayside", home: "Harbor Tech", as: 45, hs: 48, state: "Q3 · 4:12", live: true, tv: "Regional TV", ids: [2, 6] },
+    { away: "North Plains", home: "Pine Valley", state: "7:00 PM", tv: "Check school stream", ids: [7, 5] },
 ]
 const queue = [
-    { name: "Tolu Brandt", school: "Eastfield", why: "Nigerian heritage listed on team bio", pos: "G" },
-    { name: "Zainab Ortiz", school: "Coral Bay", why: "Name match on a federation list", pos: "F" },
+    { name: "Tolu Brandt", school: "Eastfield", pos: "Guard", why: "Heritage listed on the team bio", found: "Found Jan 6" },
+    { name: "Zainab Ortiz", school: "Coral Bay", pos: "Forward", why: "Name matched a federation list", found: "Found Jan 7" },
 ]
+const ini = (n) => n.split(" ").map(w => w[0]).join("")
+const MOVE = { up: ["▲", "var(--green)"], down: ["▼", "var(--red)"], flat: ["▶", "var(--ink-3)"] }
 
 function similarity(v, p) {
     const d = Math.abs(v.ppg - p.ppg) / 20 + Math.abs(v.rpg - p.rpg) / 12 + Math.abs(v.apg - p.apg) / 8
     return Math.max(0, Math.round((1 - d / 1.4) * 100))
 }
 
-function Tonight({ open, onNote }) {
+function SectionHead({ kicker, title, right }) {
     return (
-        <div className="gr-page">
-            <div className="gr-strip">
-                {games.map(g => (
-                    <div key={g.home} className="gr-game">
-                        <span className="gr-state">{g.state}</span>
-                        <span>{g.away} <b>{g.as}</b></span>
-                        <span>{g.home} <b>{g.hs}</b></span>
-                        <em>{g.who}</em>
-                    </div>
-                ))}
-            </div>
-            <div className="gr-hero">
-                <p className="gr-eyebrow">Tonight</p>
-                <h1>Three of your pool play tonight.</h1>
-                <p>Sample AI briefing: Ada Mbeki is on a five game run of 20 points. Ife Gardner leads the pool in rebounds.</p>
-            </div>
-            <h3 className="gr-h3">Spotlight</h3>
-            <div className="gr-spot">
-                {players.filter(p => p.form === "up").map(p => (
-                    <button key={p.id} className="gr-spot-card" onClick={() => open(p)}>
-                        <span className="gr-init">{p.name.split(" ").map(w => w[0]).join("")}</span>
-                        <strong>{p.name}</strong>
-                        <span>{p.school} · {p.pos}</span>
-                        <em>{p.ppg} ppg</em>
-                    </button>
-                ))}
-            </div>
-            <button className="gr-btn" onClick={onNote}>Send game day alert</button>
+        <div className="gr-sh">
+            <div>{kicker && <p className="gr-label">{kicker}</p>}<h2 className="gr-headline">{title}</h2></div>
+            {right}
         </div>
+    )
+}
+function Avatar({ name, big }) {
+    return <span className={`gr-av${big ? " gr-av--big" : ""}`}>{ini(name)}</span>
+}
+
+function Tonight({ open, note }) {
+    const by = (id) => players.find(p => p.id === id)
+    const trending = players.filter(p => p.move[0] !== "down").sort((a, b) => b.move[1] - a.move[1])
+    return (
+        <>
+            <section className="gr-about">
+                <div className="gr-wrap gr-about-in">
+                    <p className="gr-label gr-label--green">About Green Room</p>
+                    <p>Every player in the pool, every game they play, in one place. <b>Sample program, made up players.</b></p>
+                </div>
+            </section>
+            <section className="gr-wrap gr-sec">
+                <SectionHead kicker="Wednesday, January 8" title="Tonight" right={<button className="gr-label gr-link" onClick={note}>Send game day alert</button>} />
+                <div className="gr-games">
+                    {games.map(g => (
+                        <article key={g.home} className="gr-game">
+                            <div className="gr-game-top">
+                                <span className={`gr-label${g.live ? " gr-live" : ""}`}>{g.state}</span>
+                                <span className="gr-small">{g.tv}</span>
+                            </div>
+                            <div className="gr-score"><span>{g.away}</span><b className="gr-tab">{g.as ?? ""}</b></div>
+                            <div className="gr-score"><span>{g.home}</span><b className="gr-tab">{g.hs ?? ""}</b></div>
+                            <div className="gr-game-players">
+                                {g.ids.map(id => (
+                                    <button key={id} className="gr-chipplayer" onClick={() => open(by(id))}><Avatar name={by(id).name} /><span>{by(id).name}</span></button>
+                                ))}
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </section>
+            <section className="gr-wrap gr-sec">
+                <SectionHead kicker="This season so far vs last season · per 36" title="Trending" />
+                <ul className="gr-trend">
+                    {trending.map((p, i) => {
+                        const [arrow, color] = MOVE[p.move[0]]
+                        return (
+                            <li key={p.id}>
+                                <button className="gr-trend-card" onClick={() => open(p)}>
+                                    <span className={`gr-headline gr-tab gr-rank${i < 3 ? " is-top" : ""}`}>{i + 1}</span>
+                                    <Avatar name={p.name} />
+                                    <span className="gr-trend-text">
+                                        <b>{p.name}</b>
+                                        <small>{p.school}</small>
+                                        <small className="gr-tab"><span style={{ color }}>{arrow} {p.move[1] > 0 ? "+" : ""}{p.move[1]}%</span> vs last season</small>
+                                    </span>
+                                </button>
+                            </li>
+                        )
+                    })}
+                </ul>
+            </section>
+        </>
     )
 }
 
 function Roster({ open }) {
-    const [pos, setPos] = useState("All")
+    const [groups, setGroups] = useState([])
     const [q, setQ] = useState("")
-    const rows = players.filter(p => (pos === "All" || p.pos === pos) && p.name.toLowerCase().includes(q.toLowerCase()))
+    const rows = players.filter(p => (!groups.length || groups.includes(p.g)) && `${p.name} ${p.school} ${p.league}`.toLowerCase().includes(q.toLowerCase()))
+    const toggle = (g) => setGroups(groups.includes(g) ? groups.filter(x => x !== g) : [...groups, g])
     return (
-        <div className="gr-page">
-            <h1 className="gr-h1">Roster</h1>
-            <div className="gr-filters">
-                {["All", "G", "F", "C"].map(p => <button key={p} className={p === pos ? "is-on" : ""} onClick={() => setPos(p)}>{p === "All" ? "All" : p}</button>)}
-                <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search players" aria-label="Search players" />
-            </div>
-            <table className="gr-table">
-                <thead><tr><th>Player</th><th>Pos</th><th>School</th><th>Yr</th><th>PPG</th><th>RPG</th><th>TS%</th></tr></thead>
-                <tbody>
+        <section className="gr-wrap gr-sec">
+            <SectionHead kicker="Sample program" title="Roster" right={<span className="gr-small">{rows.length} of {players.length} players</span>} />
+            <div className="gr-roster">
+                <aside className="gr-filters">
+                    <label className="gr-label gr-label--soft" htmlFor="gr-q">Search</label>
+                    <input id="gr-q" value={q} onChange={e => setQ(e.target.value)} placeholder="Name, school or league" />
+                    <p className="gr-label gr-label--soft">Position</p>
+                    <div className="gr-chips">
+                        {["G", "F", "C"].map(g => <button key={g} aria-pressed={groups.includes(g)} className={`gr-chip gr-label${groups.includes(g) ? " is-on" : ""}`} onClick={() => toggle(g)}>{g}</button>)}
+                    </div>
+                </aside>
+                <ul className="gr-cards">
                     {rows.map(p => (
-                        <tr key={p.id} onClick={() => open(p)}>
-                            <td><strong>{p.name}</strong></td><td>{p.pos}</td><td>{p.school}</td><td>{p.yr}</td><td>{p.ppg}</td><td>{p.rpg}</td><td>{p.ts}</td>
-                        </tr>
+                        <li key={p.id}>
+                            <button className="gr-card" onClick={() => open(p)}>
+                                <Avatar name={p.name} />
+                                <span className="gr-card-text">
+                                    <span className="gr-label gr-label--soft">{p.pos} · {p.cls} · {p.ht}</span>
+                                    <span className="gr-headline gr-card-name">{p.name}</span>
+                                    <small>{p.school} · {p.league}</small>
+                                    <small className="gr-tab gr-card-stats">{p.ppg} PTS · {p.rpg} REB · {p.apg} AST</small>
+                                </span>
+                            </button>
+                        </li>
                     ))}
-                </tbody>
-            </table>
-        </div>
+                </ul>
+            </div>
+        </section>
     )
 }
 
-function Profile({ p, back, onNote }) {
+function Player({ p, back, note }) {
+    const [arrow, color] = MOVE[p.move[0]]
     return (
-        <div className="gr-page">
-            <button className="gr-link" onClick={back}>Back to roster</button>
-            <div className="gr-prof">
-                <span className="gr-init gr-init--big">{p.name.split(" ").map(w => w[0]).join("")}</span>
-                <div><h1 className="gr-h1">{p.name}</h1><p>{p.school} · {p.pos} · {p.ht} · {p.yr}</p></div>
-            </div>
-            <div className="gr-stats">
-                {[["PPG", p.ppg], ["RPG", p.rpg], ["APG", p.apg], ["TS%", p.ts]].map(([k, v]) => <div key={k}><strong>{v}</strong><span>{k}</span></div>)}
-            </div>
-            <div className="gr-two">
-                <div className="gr-box"><h4>AI scouting (sample)</h4><p>Reads the floor early and plays at her own pace. Best in the pick and roll. Free throw rate can grow.</p></div>
-                <div className="gr-box"><h4>Coach notes</h4><textarea placeholder="Notes are private to you unless shared with staff" aria-label="Coach note" /><button className="gr-btn" onClick={onNote}>Save note</button></div>
-            </div>
-        </div>
+        <>
+            <section className="gr-hero">
+                <div className="gr-wrap">
+                    <button className="gr-label gr-hero-back" onClick={back}>← Roster</button>
+                    <div className="gr-hero-row">
+                        <Avatar name={p.name} big />
+                        <div>
+                            <p className="gr-label gr-label--green">{p.pos} · {p.cls} · {p.ht}</p>
+                            <h1 className="gr-headline gr-hero-name">{p.name}</h1>
+                            <p className="gr-hero-sub">{p.school} · {p.league}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section className="gr-wrap gr-sec">
+                <div className="gr-stats">
+                    {[["Points", p.ppg], ["Rebounds", p.rpg], ["Assists", p.apg], ["True shooting", `${p.ts}%`]].map(([k, v]) => (
+                        <div key={k}><p className="gr-label gr-label--soft">{k}</p><p className="gr-headline gr-tab gr-stat">{v}</p></div>
+                    ))}
+                </div>
+            </section>
+            <section className="gr-wrap gr-sec gr-two">
+                <div>
+                    <SectionHead kicker="Scouting" title="The read" />
+                    <p className="gr-body">Sample read: plays at her own pace and sees the floor early. Best in the pick and roll. Gets to the line less than she could.</p>
+                    <p className="gr-small gr-tab" style={{ marginTop: 12 }}><span style={{ color }}>{arrow} {p.move[1] > 0 ? "+" : ""}{p.move[1]}%</span> vs last season, per 36</p>
+                </div>
+                <div>
+                    <SectionHead kicker="Staff only · graded by coaches" title="Coach reviews" />
+                    <textarea className="gr-input" rows={4} placeholder="Your review stays with staff" aria-label="Coach review" />
+                    <button className="gr-btn" onClick={note}>Save review</button>
+                </div>
+            </section>
+        </>
     )
 }
 
-function Compare({ open }) {
+function Finder({ open }) {
     const [vid, setVid] = useState("v1")
     const v = veterans.find(x => x.id === vid)
-    const ranked = useMemo(() => players.filter(p => p.pos === v.pos || v.pos === "F").map(p => ({ ...p, sim: similarity(v, p) })).sort((a, b) => b.sim - a.sim), [v])
+    const ranked = useMemo(() => players.filter(p => p.g === v.g || v.g === "F").map(p => ({ ...p, sim: similarity(v, p) })).sort((a, b) => b.sim - a.sim), [v])
     return (
-        <div className="gr-page">
-            <h1 className="gr-h1">Replacement finder</h1>
-            <div className="gr-filters">
-                {veterans.map(x => <button key={x.id} className={x.id === vid ? "is-on" : ""} onClick={() => setVid(x.id)}>{x.name}</button>)}
+        <section className="gr-wrap gr-sec">
+            <SectionHead kicker="Game first · stats second" title="Who takes the role next?" />
+            <p className="gr-label gr-label--soft">Pick a veteran</p>
+            <div className="gr-chips gr-chips--gap">
+                {veterans.map(x => <button key={x.id} className={`gr-chip gr-label${x.id === vid ? " is-on" : ""}`} onClick={() => setVid(x.id)}>{x.name}</button>)}
             </div>
-            <div className="gr-list">
-                {ranked.map(p => (
-                    <button key={p.id} className="gr-cmp" onClick={() => open(p)}>
-                        <strong>{p.name}</strong><span>{p.school}</span>
-                        <span className="gr-bar"><i style={{ width: `${p.sim}%` }} /></span>
-                        <b>{p.sim}%</b>
-                    </button>
+            <p className="gr-small">{v.note} · {v.ppg} PTS · {v.rpg} REB · {v.apg} AST</p>
+            <SectionHead title="Prospect matches" />
+            <ol className="gr-matches">
+                {ranked.map((p, i) => (
+                    <li key={p.id}>
+                        <button className="gr-match" onClick={() => open(p)}>
+                            <span className="gr-headline gr-tab gr-match-rank">{i + 1}</span>
+                            <Avatar name={p.name} />
+                            <span className="gr-match-text"><b>{p.name}</b><small>{p.school} · {p.pos}</small></span>
+                            <span className="gr-meter"><i style={{ width: `${p.sim}%` }} /></span>
+                            <span className="gr-headline gr-tab gr-match-score">{p.sim}</span>
+                        </button>
+                    </li>
                 ))}
-            </div>
-        </div>
+            </ol>
+        </section>
     )
 }
 
-function Discovery({ onNote }) {
+function Discovery({ note }) {
     return (
-        <div className="gr-page">
-            <h1 className="gr-h1">Discovery queue</h1>
-            <p className="gr-sub">New candidates wait here until a staff member approves them.</p>
-            <div className="gr-list">
+        <section className="gr-wrap gr-sec">
+            <SectionHead kicker="New names wait here until staff decide" title="Approvals queue" right={<span className="gr-small">{queue.length} waiting</span>} />
+            <ul className="gr-queue">
                 {queue.map(c => (
-                    <div key={c.name} className="gr-cand">
-                        <div><strong>{c.name}</strong><span>{c.school} · {c.pos}</span><em>{c.why}</em></div>
-                        <div className="gr-acts"><button className="gr-btn" onClick={onNote}>Approve</button><button className="gr-btn gr-btn--ghost" onClick={onNote}>Deny</button></div>
-                    </div>
+                    <li key={c.name} className="gr-cand">
+                        <Avatar name={c.name} />
+                        <div className="gr-cand-text"><b>{c.name}</b><small>{c.school} · {c.pos} · {c.found}</small><p>{c.why}</p></div>
+                        <div className="gr-acts"><button className="gr-btn" onClick={note}>Approve</button><button className="gr-btn gr-btn--ghost" onClick={note}>Deny</button></div>
+                    </li>
                 ))}
-            </div>
-        </div>
+            </ul>
+        </section>
     )
 }
+
+const TABS = [["tonight", "Tonight"], ["roster", "Roster"], ["finder", "Replacement Finder"], ["discovery", "Discovery"], ["program", "Program"], ["account", "Account"]]
 
 export default function GreenRoomDemo() {
     const [view, setView] = useState("tonight")
     const [player, setPlayer] = useState(null)
-    const [note, setNote] = useState(false)
-    const onNote = () => { setNote(true); setTimeout(() => setNote(false), 2200) }
-    const open = (p) => { setPlayer(p); setView("profile") }
-    const tabs = [["tonight", "Tonight"], ["roster", "Roster"], ["compare", "Compare"], ["discovery", "Discovery"]]
+    const [toast, setToast] = useState(false)
+    const note = () => { setToast(true); setTimeout(() => setToast(false), 2200) }
+    const open = (p) => { setPlayer(p); setView("player"); window.scrollTo(0, 0) }
+    const go = (id) => (["tonight", "roster", "finder", "discovery"].includes(id) ? setView(id) : note())
     return (
         <div className="demo-wrap demo-wrap--light">
             <div className="demo-ribbon">
                 <Link to="/design/software">Back to Software</Link>
-                <span>Green Room demo. Made up players and stats. Nothing here saves.</span>
+                <span>Green Room demo. Same look as the real app, made up players and stats. Nothing here saves.</span>
             </div>
             <div className="gr">
                 <header className="gr-nav">
-                    <span className="gr-logo">Green Room</span>
-                    <nav>{tabs.map(([id, label]) => <button key={id} className={view === id ? "is-on" : ""} onClick={() => setView(id)}>{label}</button>)}</nav>
-                    <span className="gr-prog">Demo program</span>
+                    <div className="gr-wrap gr-nav-in">
+                        <button className="gr-brand" onClick={() => setView("tonight")} aria-label="Green Room home">
+                            <img src="/design/demos/gr-lockup-white.png" alt="Green Room" />
+                            <span className="gr-label">Sample program</span>
+                        </button>
+                        <nav className="gr-tabs">
+                            {TABS.map(([id, label]) => {
+                                const on = view === id || (id === "roster" && view === "player")
+                                return <button key={id} className={`gr-label${on ? " is-on" : ""}`} aria-current={on ? "page" : undefined} onClick={() => go(id)}>{label}</button>
+                            })}
+                        </nav>
+                        <span className="gr-label gr-preview">Demo</span>
+                    </div>
                 </header>
-                {view === "tonight" && <Tonight open={open} onNote={onNote} />}
+                {view === "tonight" && <Tonight open={open} note={note} />}
                 {view === "roster" && <Roster open={open} />}
-                {view === "compare" && <Compare open={open} />}
-                {view === "discovery" && <Discovery onNote={onNote} />}
-                {view === "profile" && player && <Profile p={player} back={() => setView("roster")} onNote={onNote} />}
+                {view === "finder" && <Finder open={open} />}
+                {view === "discovery" && <Discovery note={note} />}
+                {view === "player" && player && <Player p={player} back={() => setView("roster")} note={note} />}
             </div>
-            {note && <div className="demo-toast" role="status">This is a demo, so nothing changes.</div>}
+            {toast && <div className="demo-toast" role="status">This is a demo, so nothing changes.</div>}
         </div>
     )
 }

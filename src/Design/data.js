@@ -23,7 +23,7 @@ export const screens = [
     { id: "hope-hq", name: "HOPE HQ", note: "Team workspace for The HOPE Project", demo: "/design/demo/hope-hq" },
     { id: "green-room", name: "Green Room", note: "Player tracking for national team staffs", demo: "/design/demo/green-room" },
     { id: "tasty-fingers", name: "Tasty Fingers ordering", note: "Online ordering and staff dashboard" },
-    { id: "kleos", name: "Kleos", note: "AI design companion" },
+    { id: "kleos", name: "Kleos", note: "AI design companion", demo: "/design/demo/kleos" },
 ]
 
 export const menu = [
