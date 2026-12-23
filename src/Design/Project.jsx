@@ -68,7 +68,7 @@ export default function Project() {
 
                 <Link to={`/design/creative/${next.id}`} className="pj-next">
                     <span className="ds-eyebrow">Next project</span>
-                    <span>{next.title.join(", ")}</span>
+                    <span>{next.title.join(" ")}</span>
                 </Link>
 
                 <AnimatePresence>

@@ -468,3 +468,6 @@
     .pj-grid { grid-template-columns: 1fr 1fr; }
     .pj-cap { opacity: 1; }
 }
+.hp-body p { margin: 0 0 12px; color: var(--ds-soft); line-height: 1.6; font-size: 16px; max-width: 52ch; }
+.hp-body p:first-child { color: var(--paper); font-size: 18px; }
+.hp-draft { display: inline-block; margin: -30px 0 40px; padding: 6px 12px; border: 1px dashed rgba(255, 90, 31, 0.6); border-radius: 999px; font-family: ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }

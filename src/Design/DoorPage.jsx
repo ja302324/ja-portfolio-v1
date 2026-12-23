@@ -139,7 +139,7 @@ function CreativeWork() {
                         >
                             <Link to={`/design/creative/${event.id}`} className="be-card">
                                 <span className="be-cover"><img src={coverOf(event)} alt="" loading="lazy" /></span>
-                                <span className="be-title">{event.title.join(", ")}</span>
+                                <span className="be-title">{event.title.join(" ")}</span>
                                 <span className="be-meta">{count} pieces</span>
                             </Link>
                         </motion.div>
@@ -150,16 +150,36 @@ function CreativeWork() {
     )
 }
 
+// Draft for Jesse's review. Built only from what he and the HOPE brand kit have stated.
 const chapters = [
-    { title: "Why I started it", body: "Your story goes here, in your words." },
-    { title: "What HOPE does", body: "The programs, HOPE LAB and the people on the team." },
-    { title: "Where it's going", body: "What you want people to know about the next two years." },
+    {
+        title: "What HOPE is",
+        body: [
+            "We build a real path for young basketball talent in Africa, starting in Nigeria.",
+            "I founded The HOPE Project, and my co-founder is Adem Bona of the Philadelphia 76ers.",
+        ],
+    },
+    {
+        title: "How it works",
+        body: [
+            "Two tracks. The Player Track is for ages 13 to 18, found through zonal tournaments called the Rise to Hope Classic.",
+            "The Pro Development Track is for ages 18 to 35 and trains the people the game needs off the court: referees, analysts, commentators and scouts. Both tracks meet at HOPE Fest.",
+        ],
+    },
+    {
+        title: "What comes first",
+        body: [
+            "HOPE LAB, a creative seminar, because the game is built off the court.",
+            "The team runs its work on HOPE HQ, the platform I built for it. Follow along at @hopeprojecthq.",
+        ],
+    },
 ]
 
 function HopeWork() {
     return (
         <section className="dp-work dp-work--hope">
             <img className="hp-logo" src="/design/hope-logo.svg" alt="The HOPE Project" />
+            <p className="hp-draft">Draft for Jesse's review</p>
             <div className="hp-chapters">
                 {chapters.map((c, i) => (
                     <motion.article
@@ -172,7 +192,7 @@ function HopeWork() {
                     >
                         <span className="hp-num">{String(i + 1).padStart(2, "0")}</span>
                         <h2>{c.title}</h2>
-                        <p className="hp-todo">{c.body}</p>
+                        <div className="hp-body">{c.body.map(line => <p key={line}>{line}</p>)}</div>
                     </motion.article>
                 ))}
             </div>
