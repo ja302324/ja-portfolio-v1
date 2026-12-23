@@ -48,14 +48,12 @@ export default function Project() {
                                 <motion.button
                                     key={`${cat.id}-${i}`}
                                     type="button"
-                                    className="pj-piece"
+                                    className={`pj-piece${piece.type === "video" ? " pj-piece--video" : ""}`}
                                     initial={{ opacity: 0, y: 20 }}
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ duration: 0.5, ease, delay: (i % 4) * 0.04 }}
-                                    onClick={() => piece.type === "video"
-                                        ? window.open(`https://www.youtube.com/watch?v=${piece.videoId}`, "_blank", "noopener")
-                                        : setOpen(piece)}
+                                    onClick={() => setOpen(piece)}
                                 >
                                     <img src={piece.image} alt={piece.title} loading="lazy" />
                                     {piece.type === "video" && <span className="pj-play">Watch</span>}
@@ -82,13 +80,30 @@ export default function Project() {
                             exit={{ opacity: 0 }}
                             onClick={() => setOpen(null)}
                         >
-                            <motion.img
-                                src={open.image}
-                                alt={open.title}
-                                initial={{ scale: 0.94 }}
-                                animate={{ scale: 1 }}
-                                transition={{ duration: 0.4, ease }}
-                            />
+                            {open.type === "video" ? (
+                                <motion.div
+                                    className="pj-player"
+                                    onClick={(e) => e.stopPropagation()}
+                                    initial={{ scale: 0.94 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ duration: 0.4, ease }}
+                                >
+                                    <iframe
+                                        src={`https://www.youtube-nocookie.com/embed/${open.videoId}?autoplay=1&playsinline=1&rel=0`}
+                                        title={open.title}
+                                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                                        allowFullScreen
+                                    />
+                                </motion.div>
+                            ) : (
+                                <motion.img
+                                    src={open.image}
+                                    alt={open.title}
+                                    initial={{ scale: 0.94 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ duration: 0.4, ease }}
+                                />
+                            )}
                             <p>{open.title} <span>{open.meta}</span></p>
                             <button type="button" className="pj-close" onClick={() => setOpen(null)}>Close</button>
                         </motion.div>
