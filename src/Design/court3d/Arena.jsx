@@ -144,7 +144,7 @@ export default function Arena() {
         } catch { setMode("still"); return }
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, high ? 1.5 : 1.25))
         renderer.toneMapping = THREE.ACESFilmicToneMapping
-        renderer.toneMappingExposure = 1.05
+        renderer.toneMappingExposure = 0.95
         renderer.outputColorSpace = THREE.SRGBColorSpace
         renderer.shadowMap.enabled = high
         renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -186,7 +186,7 @@ export default function Arena() {
 
         // ---------- lights ----------
         scene.add(new THREE.HemisphereLight("#fff6ea", "#1b1713", 0.35))
-        const key = new THREE.DirectionalLight("#fff3e2", 1.9)
+        const key = new THREE.DirectionalLight("#fff3e2", 1.3)
         key.position.set(9, 30, 7)
         key.castShadow = high
         key.shadow.mapSize.set(2048, 2048)
@@ -196,7 +196,7 @@ export default function Arena() {
         key.shadow.radius = 4
         scene.add(key)
         for (const [x, z] of [[-10, -4.5], [10, -4.5], [-10, 4.5], [10, 4.5]]) {
-            const sp = new THREE.SpotLight("#fff1dc", 260, 60, 0.42, 0.65, 1.6)
+            const sp = new THREE.SpotLight("#fff1dc", 130, 60, 0.5, 0.85, 1.6)
             sp.position.set(x, 23, z)
             sp.target.position.set(x * 0.6, 0, z * 0.6)
             scene.add(sp, sp.target)
@@ -237,13 +237,13 @@ export default function Arena() {
         courtTex.anisotropy = aniso
         const court = new THREE.Mesh(
             new THREE.PlaneGeometry(L, W),
-            new THREE.MeshPhysicalMaterial({ map: courtTex, bumpMap: courtTex, bumpScale: 0.25, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.1 })
+            new THREE.MeshPhysicalMaterial({ map: courtTex, bumpMap: courtTex, bumpScale: 0.15, roughness: 0.62, clearcoat: 0.22, clearcoatRoughness: 0.45, envMapIntensity: 0.45 })
         )
         court.rotation.x = -Math.PI / 2
         court.position.y = 0.07
         court.receiveShadow = true
         scene.add(court)
-        const apronTop = new THREE.MeshPhysicalMaterial({ color: "#b98149", roughness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.08 })
+        const apronTop = new THREE.MeshPhysicalMaterial({ color: "#b98149", roughness: 0.62, clearcoat: 0.2, clearcoatRoughness: 0.45, envMapIntensity: 0.45 })
         const apronSide = new THREE.MeshStandardMaterial({ color: "#2a1b10" })
         const apron = new THREE.Mesh(new THREE.BoxGeometry(L + 5, 0.12, W + 4), [apronSide, apronSide, apronTop, apronSide, apronSide, apronSide])
         apron.receiveShadow = true
@@ -473,7 +473,7 @@ export default function Arena() {
             gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1.2, scale: 1, samples: 12 })
             composer.addPass(gtao)
         }
-        composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), high ? 0.42 : 0.3, 0.55, 0.92))
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), high ? 0.28 : 0.2, 0.45, 0.97))
         composer.addPass(new OutputPass())
 
         // ---------- pointing at a section ----------
